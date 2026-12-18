@@ -44,6 +44,7 @@ Split CSVs and SHA-256 manifests describe the datasets, so they can be downloade
 ## Documentation
 - [Model card](docs/MODEL_CARD.md)
 - [Datasets](docs/DATASETS.md)
+- [Changelog](docs/CHANGELOG.md)
 
 ## Team
 Amirkhan Kopbayev (founder), Agzamkhan Nurali (co-founder), Zhandarbek Khamzin (engineer), Shyngyskhan Abdesh (research, media, finance).

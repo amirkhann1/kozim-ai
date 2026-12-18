@@ -1,0 +1,47 @@
+# Iris by Kozim AI
+
+AI screening of the eye fundus with a smartphone.
+
+Iris has two parts: a low-cost attachment that turns a phone camera into a fundus camera, and an AI platform that checks a retinal photo for signs of 8 conditions in seconds. A doctor always makes the final decision.
+
+> **Private repository.** Do not share the code, and never commit model weights, datasets or patient data (see `.gitignore`).
+
+## What the model detects
+Referable diabetic retinopathy, diabetic retinopathy, glaucoma, age-related macular degeneration (AMD), myopia, drusen, retinal vein occlusion, retinitis.
+
+- Model: ConvNeXt-Tiny, 448 px, version 7
+- Training data: 21,277 fundus images from 11 public datasets
+- Explainability: Grad-CAM heatmaps for every finding
+- Fundus check: warns when a photo does not look like a fundus image
+
+## Platform
+- Analysis of a fundus photo with probability scores, thresholds and heatmaps
+- Doctor workspace: patients, study history and trends
+- Doctor review: confirm or reject each AI finding, conclusion, signature
+- One-page PDF report
+
+## Repository layout
+| Folder | What it is |
+|---|---|
+| `iris/` | FastAPI server: API, accounts, patients, reports |
+| `site_classic/` | Web interface (Russian) |
+| `app_v7/` | Lightweight local app for the v7 model |
+| `tools/` | Helper scripts |
+
+Split CSVs and SHA-256 manifests describe the datasets, so they can be downloaded again and verified. The images themselves are not stored here.
+
+## Running locally (Windows)
+1. Install Python 3.12 and create the environment:
+   `python -m venv .venv` then `.venv\Scripts\pip install -r requirements.txt`
+2. Put the model weights in `runs/fundus_multidisease/` (not in Git; ask the team).
+3. Double-click `Iris.bat` and open http://127.0.0.1:8780
+
+## Status
+- Iris attachment built and working
+- Prototype checked by a doctor at Sono8 Clinic on 100+ images; pilot there since October 2026
+- Prize-winner, Republican Competition of Scientific Projects (РКНП) 2026
+
+## Team
+Amirkhan Kopbayev (founder), Agzamkhan Nurali (co-founder), Zhandarbek Khamzin (engineer), Shyngyskhan Abdesh (research, media, finance).
+
+*Iris is a screening aid, not a medical diagnosis.*

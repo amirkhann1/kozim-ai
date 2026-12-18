@@ -41,7 +41,13 @@ Split CSVs and SHA-256 manifests describe the datasets, so they can be downloade
 - Prototype checked by a doctor at Sono8 Clinic on 100+ images; pilot there since October 2026
 - Prize-winner, Republican Competition of Scientific Projects (РКНП) 2026
 
+## Documentation
+- [Model card](docs/MODEL_CARD.md)
+- [Datasets](docs/DATASETS.md)
+
 ## Team
 Amirkhan Kopbayev (founder), Agzamkhan Nurali (co-founder), Zhandarbek Khamzin (engineer), Shyngyskhan Abdesh (research, media, finance).
 
 *Iris is a screening aid, not a medical diagnosis.*
+
+© 2026 Kozim AI. All rights reserved. See [LICENSE](LICENSE).

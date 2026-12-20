@@ -163,3 +163,17 @@ tr.no-hover:hover { background: none; }
 .spark-line.spark-above { stroke: var(--alert-fill); }
 .spark-dot { fill: var(--calm-fill); }
 .spark-dot.spark-above { fill: var(--alert-fill); }
+
+/* ---------- new analysis ---------- */
+.an-form { display: grid; gap: 18px; max-width: 920px; }
+.radios { border: 0; margin: 0; padding: 0; }
+.radio-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.radio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); cursor: pointer; }
+.radio input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
+.radio:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.drop { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 18px; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: var(--surface-2); }
+.drop-over { border-color: var(--accent); background: var(--accent-soft); }
+.drop > div { display: grid; gap: 6px; }
+.an-preview { width: 140px; height: 140px; object-fit: cover; border-radius: var(--r); background: #000; }
+.gate { display: grid; gap: 12px; }
+.an-go { align-items: center; }

@@ -88,7 +88,10 @@
         const res = await api('/api/analyze', { method: 'POST', body });
         if (res.status === 'ok') {
           remember(body.study_location);
-          Iris.go(`/studies/${encodeURIComponent(res.study.id)}`);
+          const href = `/studies/${encodeURIComponent(res.study.id)}`;
+          running = false;
+          if (form.isConnected) Iris.go(href);       // the doctor is still here: open the result
+          else Iris.toast(`Анализ готов: ${body.patient_label}. Исследование в карточке пациента.`);
           return;
         }
         progress.textContent = '';
@@ -109,6 +112,8 @@
       running = false; refresh();
     }
     form.addEventListener('submit', e => { e.preventDefault(); run(false); });
+    Iris.beforeLeave(async () => !running || Iris.confirmDialog(
+      'Анализ ещё идёт. Уйти? Результат сохранится в карточке пациента.', { ok: 'Уйти', cancel: 'Остаться' }));
 
     form.append(
       h('div', { class: 'form-grid' },

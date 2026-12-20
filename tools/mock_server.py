@@ -341,6 +341,11 @@ class Handler(BaseHTTPRequestHandler):
             STATE["sessions"].clear()
         elif path == "/__test/count":
             return self.json({"analyze": STATE["analyze_count"]})
+        elif path == "/__test/bulk":                    # many newer studies for one patient
+            d = self.body()
+            for i in range(int(d.get("n") or 0)):
+                add_study(1, clean(d.get("code")) or "P-0050", "left", f"2026-12-21T{i // 60:02d}:{i % 60:02d}:00+00:00",
+                          {"drusen": 0.2})
         self.json({"status": "ok"})
 
     def static(self, path):
@@ -444,7 +449,8 @@ class Handler(BaseHTTPRequestHandler):
         if route == ("GET", "studies"):
             rows = sorted((s for s in STATE["studies"].values() if s["user_id"] == u["id"]),
                           key=lambda s: s["created_at"], reverse=True)
-            return self.json({"studies": [study_row(s) for s in rows]})
+            limit = int((q.get("limit") or ["200"])[0])          # same default and cap as classic_server
+            return self.json({"studies": [study_row(s) for s in rows[:max(1, min(limit, 1000))]]})
         if method == "GET" and len(parts) == 2 and parts[0] == "studies":
             return self.json({"study": study_row(self.own_study(u, parts[1]))})
         if method == "DELETE" and len(parts) == 2 and parts[0] == "studies":

@@ -3,6 +3,7 @@
   const { h, link, api } = Iris;
 
   Iris.loadPatients = async () => (await api('/api/patients')).patients;
+  const STUDY_LIMIT = 1000;                      // the server's maximum; its default is only 200
 
   function nextCode(patients) {
     const nums = patients.map(p => /^P-(\d+)$/i.exec(p.code)).filter(Boolean).map(m => Number(m[1]));
@@ -67,7 +68,7 @@
   const statusBadge = status => status ? h('span', { class: `badge badge-${status}` }, Iris.STATUS[status] || status) : '—';
 
   async function patientsScreen() {
-    const [patients, studies] = await Promise.all([Iris.loadPatients(), api('/api/studies').then(r => r.studies)]);
+    const [patients, studies] = await Promise.all([Iris.loadPatients(), api(`/api/studies?limit=${STUDY_LIMIT}`).then(r => r.studies)]);
     const lastStatus = {};
     for (const st of studies) if (!(st.patient_label in lastStatus)) lastStatus[st.patient_label] = st.status;
     const state = { query: '', waiting: false };
@@ -116,7 +117,7 @@
           'Только ждущие проверки')),
       h('div', { class: 'panel table-wrap' },
         h('table', { class: 'patients-table' },
-          h('thead', {}, h('tr', {}, ['Код', 'ФИО', 'Возраст, пол', 'Диабет', 'Последний снимок', 'Статус', 'Итог']
+          h('thead', {}, h('tr', {}, ['Код', 'ФИО', 'Возраст, пол', 'Диабет', 'Последний снимок', 'Статус', 'Итог модели']
             .map(t => h('th', { scope: 'col' }, t)))),
           tbody)));
   }
@@ -144,11 +145,14 @@
     const byType = {};
     for (const g of usable) byType[g[0].study_type] ||= (await api(
       `/api/trends?patient_label=${encodeURIComponent(code)}&study_type=${encodeURIComponent(g[0].study_type)}`)).series;
+    const photoDate = Object.fromEntries(studies.map(st => [st.id, st.study_meta?.study_date || st.created_at]));
     return usable.map(g => {
       const ids = new Set(g.map(st => st.id));
-      const latest = g.reduce((a, c) => (c.created_at > a.created_at ? c : a));
+      const latest = g.reduce((a, c) => (photoDate[c.id] > photoDate[a.id] ? c : a));
       const rows = latest.result.analyses.map(a => {
-        const pts = (byType[g[0].study_type][a.id] || []).filter(p => ids.has(p.study_id));
+        const pts = (byType[g[0].study_type][a.id] || []).filter(p => ids.has(p.study_id))
+          .map(p => ({ ...p, created_at: photoDate[p.study_id] }))
+          .sort((x, y) => (x.created_at > y.created_at ? 1 : x.created_at < y.created_at ? -1 : 0));
         const last = pts[pts.length - 1], prev = pts[pts.length - 2];
         const delta = last && prev ? Math.round((last.percentage - prev.percentage) * 10) / 10 : null;
         return h('tr', { class: 'no-hover' },
@@ -166,7 +170,7 @@
   }
 
   async function cardScreen({ code }) {
-    const [patients, all] = await Promise.all([Iris.loadPatients(), api('/api/studies').then(r => r.studies)]);
+    const [patients, all] = await Promise.all([Iris.loadPatients(), api(`/api/studies?limit=${STUDY_LIMIT}`).then(r => r.studies)]);
     const p = patients.find(x => x.code === code);
     if (!p) return Iris.notFound('Пациент не найден', `Пациента с кодом ${code} нет в вашем списке.`);
     const studies = all.filter(st => st.patient_label === p.code)
@@ -221,6 +225,8 @@
         h('div', { class: 'panel' },
           h('div', { class: 'panel-head' }, h('h2', {}, 'Исследования'),
             h('span', { class: 'muted' }, `${studies.length} ${Iris.plural(studies.length, ['снимок', 'снимка', 'снимков'])}`)),
+          p.n_studies > studies.length ? h('p', { class: 'notice panel-notice' },
+            `Показаны ${studies.length} из ${p.n_studies} снимков: остальные за пределами последних ${STUDY_LIMIT} исследований.`) : null,
           studies.length
             ? h('div', { class: 'table-wrap' }, h('table', { class: 'studies-table' },
               h('thead', {}, h('tr', {}, ['Дата снимка', 'Глаз', 'Тип', 'Итог модели', 'Статус'].map(t => h('th', { scope: 'col' }, t)))),

@@ -108,3 +108,37 @@ test('delete study returns to the patient card', async () => {
   const ids = await page.evaluate(async () => (await (await fetch('/api/studies')).json()).studies.map(st => st.id));
   assert.ok(!ids.includes(id));
 });
+
+test('browser Back while the delete dialog is open does not turn it into a delete', async () => {
+  const { page } = b;
+  await page.goto(s.url + '/patients/P-0001');
+  await page.locator('.studies-table tbody tr').first().click();   // in-app navigation, as a doctor does
+  await page.locator('.finding').first().waitFor();
+  const id = page.url().split('/').pop();
+  await conclusion(page).fill('Не сохранено');
+  await page.getByRole('button', { name: 'Удалить исследование' }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByText(/Удалить исследование от/).waitFor();
+  await page.goBack();
+  await page.waitForTimeout(300);
+  assert.match(await dlg.textContent(), /Удалить исследование от/);
+  await dlg.getByRole('button', { name: 'Отмена' }).click();
+  assert.equal(await studyStatus(page, id), 'ai');
+  assert.equal(page.url(), `${s.url}/studies/${id}`);
+});
+
+test('banner retry keeps unsaved review text', async () => {
+  const { page } = b;
+  const id = await openNewest(page, 'P-0001');
+  await conclusion(page).fill('Набрано до обрыва связи');
+  await page.route('**/api/**', r => r.abort());
+  await page.getByRole('button', { name: 'Сохранить черновик' }).click();
+  await page.locator('#banner').getByText('Нет связи с сервером Iris').waitFor();
+  await page.unroute('**/api/**');
+  await page.locator('#banner').getByRole('button', { name: 'Повторить' }).click();
+  await page.locator('#banner').waitFor({ state: 'hidden' });
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(300);
+  assert.equal(await conclusion(page).inputValue(), 'Набрано до обрыва связи');
+  assert.equal(page.url(), `${s.url}/studies/${id}`);
+});

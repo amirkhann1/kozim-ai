@@ -92,7 +92,7 @@
   };
   Iris.EYE = { right: 'Правый (OD)', left: 'Левый (OS)', both: 'Оба (OU)', unknown: 'Не указан' };
   Iris.STATUS = { ai: 'Ждёт проверки', draft: 'Черновик', reviewed: 'Подписано' };
-  Iris.LEVEL = { ok: 'Норма', unclear: 'Неясно', attention: 'Есть находки', urgent: 'Срочно' };
+  Iris.LEVEL = { ok: 'Без находок модели', unclear: 'Неясно', attention: 'Есть находки', urgent: 'Срочно' };
   Iris.SEX = { m: 'муж.', f: 'жен.' };
 
   /* ---------- toast and confirm ---------- */
@@ -106,6 +106,7 @@
   };
   Iris.confirmDialog = (text, { ok = 'Да', cancel = 'Отмена', danger = false } = {}) => new Promise(resolve => {
     const dlg = $('#confirm');
+    if (dlg.open || document.querySelector('dialog[open]')) { resolve(false); return; }
     $('#confirm-text').textContent = text;
     $('#confirm-ok').textContent = ok;
     $('#confirm-cancel').textContent = cancel;
@@ -168,7 +169,7 @@
       node = match ? await match.render(params, url.searchParams) : Iris.notFound('Страница не найдена');
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) return;
-      node = h('section', { class: 'empty' }, h('h1', {}, 'Не удалось открыть страницу'), h('p', {}, e.message || String(e)),
+      node = h('section', { class: 'empty load-error' }, h('h1', {}, 'Не удалось открыть страницу'), h('p', {}, e.message || String(e)),
         h('p', {}, h('button', { class: 'btn', type: 'button', onclick: () => render() }, 'Повторить')));
     }
     if (token !== navToken) return;
@@ -187,6 +188,7 @@
   });
   window.addEventListener('popstate', async () => {
     const wanted = location.pathname + location.search;
+    if (document.querySelector('dialog[open]')) { history.pushState({}, '', current); return; }
     if (guard) {
       history.pushState({}, '', current);
       if (!(await mayLeave())) return;
@@ -252,8 +254,14 @@
     }).catch(() => {});
   }
 
+  // Retry only hides the banner; it re-opens the screen only when the screen itself failed to load,
+  // so text typed into a review is never thrown away.
   $('#banner-retry').addEventListener('click', async () => {
-    try { await Iris.api('/api/status'); render(); } catch (e) { /* banner stays */ }
+    try { await Iris.api('/api/status'); } catch (e) { return; }
+    if (!Iris.user) {
+      try { const me = await Iris.api('/api/me'); if (me.user) await Iris.signedIn(me.user); } catch (e) { return; }
+      render();
+    } else if ($('#screen .load-error')) render();
   });
 
   document.addEventListener('DOMContentLoaded', async () => {

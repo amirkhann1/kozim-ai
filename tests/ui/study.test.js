@@ -77,3 +77,11 @@ test('missing study shows not found', async () => {
   await page.getByText('Исследование не найдено').waitFor();
   await page.getByRole('link', { name: 'К пациентам' }).waitFor();
 });
+
+test('a study without findings is labelled as model output, not "Норма"', async () => {
+  const { page } = b;
+  await openStudy(page, 'P-0004', 1);
+  const badges = await page.locator('.study-badges').textContent();
+  assert.match(badges, /Без находок модели/);
+  assert.doesNotMatch(badges, /Норма/);
+});

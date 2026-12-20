@@ -240,3 +240,4 @@ tr.no-hover:hover { background: none; }
 .settings-body { display: grid; gap: 14px; }
 .form-ok { color: var(--accent); font-size: 14px; }
 .form-ok:empty { display: none; }
+.panel-notice { margin: 12px 20px 0; }

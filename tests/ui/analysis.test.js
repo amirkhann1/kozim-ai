@@ -80,3 +80,18 @@ test('location is remembered for the next analysis', async () => {
   await page.goto(s.url + '/new');
   assert.equal(await page.getByLabel('Где сделан снимок').inputValue(), 'ФАП Коктал');
 });
+
+test('leaving during an analysis asks first and does not pull the doctor back', async () => {
+  const { page } = b;
+  await fillForm(page, 'P-0001', 'eye.png');
+  await page.route('**/api/analyze', async r => { await new Promise(res => setTimeout(res, 1500)); await r.continue(); });
+  await page.getByRole('button', { name: 'Анализировать' }).click();
+  await page.getByRole('navigation', { name: 'Основное меню' }).getByRole('link', { name: 'Пациенты' }).click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByText(/Анализ ещё идёт/).waitFor();
+  await dlg.getByRole('button', { name: 'Уйти' }).click();
+  await page.waitForURL(s.url + '/patients');
+  await page.getByText('Анализ готов').waitFor({ timeout: 6000 });
+  assert.equal(page.url(), s.url + '/patients');
+  await page.unroute('**/api/analyze');
+});

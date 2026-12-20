@@ -66,3 +66,27 @@ test('unknown patient code shows not found', async () => {
   await page.getByText('Пациент не найден').waitFor();
   await page.getByRole('link', { name: 'К пациентам' }).waitFor();
 });
+
+test('studies beyond the newest 200 still show on their patient card', async () => {
+  const { page } = b;
+  await fetch(s.url + '/__test/bulk', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ code: 'P-0050', n: 205 }) });
+  await page.goto(s.url + '/patients/P-0003');
+  await page.locator('.studies-table tbody tr').first().waitFor();
+  assert.equal(await page.locator('.studies-table tbody tr').count(), 1);
+});
+
+test('trends follow the photo date, not the upload order', async () => {
+  const { page } = b;
+  // an archive photo from 01.10.2026 uploaded today
+  await page.evaluate(async png => {
+    await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      patient_label: 'P-0001', eye_side: 'right', study_type: 'auto', study_date: '2026-10-01',
+      images: { image: { filename: 'old.png', data: png } } }) });
+  }, 'data:image/png;base64,' + require('./helpers').pngBytes().toString('base64'));
+  await page.goto(s.url + '/patients/P-0001');
+  const row = page.locator('.trend-table tbody tr', { hasText: /^Диабетическая ретинопатия/ });
+  await row.waitFor();
+  assert.match(await row.textContent(), /\+19 п\./);
+  assert.match(await row.locator('svg').getAttribute('aria-label'), /^01\.10\.2026/);
+});

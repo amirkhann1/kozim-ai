@@ -81,3 +81,8 @@ test('row opens the patient card', async () => {
   await page.locator('tbody tr', { hasText: 'P-0001' }).locator('td').nth(3).click();
   await page.waitForURL(s.url + '/patients/P-0001');
 });
+
+test('list column is called "Итог модели"', async () => {
+  const { page } = b;
+  await page.getByRole('columnheader', { name: 'Итог модели' }).waitFor();
+});

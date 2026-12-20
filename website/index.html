@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Iris · Көзім AI</title>
+<meta name="claude:search" content="Website for Iris by Kozim AI, a smartphone attachment and AI model that screen photos of the retina for eye disease. It explains the problem, how a screening works, model results by version, known limits, the roadmap and the team. Plain white page with teal accents and a drawn iris.">
+<meta name="description" content="Iris by Көзім AI: a low-cost smartphone attachment and an AI model that check a retinal photo for signs of 8 eye conditions. A doctor makes the final decision.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #FFFFFF;
+  --bg-2: #F3F5F5;
+  --ink: #142326;
+  --muted: #5A6B6E;
+  --line: #DCE3E4;
+  --accent: #0F6B66;
+  --accent-soft: #DCEDEA;
+  --warn: #9A5F0A;
+  --font: "IBM Plex Sans", "Helvetica Neue", Arial, system-ui, sans-serif;
+}
+:root[data-theme="dark"] {
+  --bg: #0E1719; --bg-2: #162224; --ink: #E4EDED; --muted: #98AAAD;
+  --line: #26383B; --accent: #5CC4B8; --accent-soft: #173A37; --warn: #E0A64A;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1719; --bg-2: #162224; --ink: #E4EDED; --muted: #98AAAD;
+    --line: #26383B; --accent: #5CC4B8; --accent-soft: #173A37; --warn: #E0A64A;
+    color-scheme: dark;
+  }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.6 var(--font);
+  overflow-x: clip;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { line-height: 1.15; margin: 0; font-weight: 600; text-wrap: balance; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); letter-spacing: -0.01em; }
+h3 { font-size: 1.1rem; }
+p { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 0.9rem; }
+
+.wrap {
+  max-width: 1080px; margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+
+/* Header */
+header.site { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.brand { display: flex; align-items: baseline; gap: 8px; text-decoration: none; color: var(--ink); }
+.brand b { font-weight: 600; font-size: 1.2rem; }
+.brand span { color: var(--muted); font-size: 0.9rem; }
+nav.links { display: flex; gap: 20px; flex-wrap: wrap; }
+nav.links a { color: var(--muted); text-decoration: none; font-size: 0.9rem; }
+nav.links a:hover { color: var(--ink); }
+@media (max-width: 760px) { nav.links { display: none; } }
+
+/* Hero */
+.hero .wrap {
+  display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 48px; align-items: center; padding-block: 64px 56px;
+}
+.hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.2rem); letter-spacing: -0.02em; line-height: 1.08; }
+.hero .lede { margin-top: 20px; font-size: 1.2rem; line-height: 1.5; max-width: 40ch; }
+.hero .facts { margin: 28px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; color: var(--muted); font-size: 0.95rem; }
+.hero .facts li { padding-left: 14px; border-left: 2px solid var(--accent); }
+.hero canvas { width: min(100%, 380px); aspect-ratio: 1; display: block; margin-inline: auto; border-radius: 50%; cursor: pointer; }
+@media (max-width: 820px) {
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); padding-block: 32px 40px; gap: 28px; }
+  .hero canvas { order: -1; width: min(60vw, 260px); }
+}
+
+.notice { border-block: 1px solid var(--line); background: var(--bg-2); }
+.notice .wrap { padding-block: 14px; font-size: 0.92rem; color: var(--muted); }
+.notice strong { color: var(--ink); font-weight: 600; }
+
+/* Sections */
+section.block { padding-block: 72px; border-bottom: 1px solid var(--line); }
+section.block:last-of-type { border-bottom: 0; }
+.head { display: grid; gap: 12px; max-width: 44rem; margin-bottom: 36px; }
+.head p { color: var(--muted); font-size: 1.05rem; }
+@media (max-width: 640px) { section.block { padding-block: 48px; } .head { margin-bottom: 28px; } }
+
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.two .text { display: grid; gap: 16px; max-width: 34rem; }
+@media (max-width: 820px) { .two { grid-template-columns: minmax(0, 1fr); gap: 36px; } }
+
+/* Sivtsev chart */
+.chart-eye { margin: 0; background: var(--bg-2); border-radius: 6px; padding: 24px 20px 18px; }
+.sivtsev { display: grid; grid-template-columns: auto 1fr auto; column-gap: 16px; row-gap: 6px; align-items: center; }
+.sivtsev .d, .sivtsev .v { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sivtsev .row { text-align: center; font-weight: 600; letter-spacing: 0.3em; line-height: 1; white-space: nowrap; overflow: hidden; }
+.chart-eye figcaption { margin-top: 18px; font-size: 0.9rem; color: var(--muted); }
+
+/* Conditions */
+.conditions { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 32px; }
+.conditions li { break-inside: avoid; padding-block: 10px; border-bottom: 1px solid var(--line); }
+@media (max-width: 520px) { .conditions { columns: 1; } }
+
+/* Steps */
+.steps { margin: 0; padding: 0 0 0 1.4em; display: grid; gap: 20px; max-width: 46rem; }
+.steps li { padding-left: 6px; }
+.steps li::marker { color: var(--accent); font-weight: 600; }
+.steps b { display: block; }
+.steps span { color: var(--muted); }
+
+/* Results */
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: 0.9rem; color: var(--muted); }
+td.n { white-space: nowrap; }
+tr.cur td { font-weight: 600; }
+.table-note { margin-top: 12px; font-size: 0.9rem; color: var(--muted); }
+.explain { display: grid; gap: 12px; padding: 20px; background: var(--bg-2); border-radius: 6px; }
+.explain p { color: var(--muted); font-size: 0.95rem; }
+@media (max-width: 600px) { th, td { padding-right: 8px; font-size: 0.9rem; } }
+
+/* Lists */
+ul.plain { margin: 12px 0 0; padding-left: 1.1em; display: grid; gap: 12px; }
+ul.plain li::marker { color: var(--accent); }
+.limits ul.plain li::marker { color: var(--warn); }
+
+/* Roadmap */
+.timeline { margin: 0; padding: 0; list-style: none; display: grid; max-width: 46rem; }
+.timeline li { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 16px; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.timeline li:first-child { border-top: 1px solid var(--line); }
+.timeline .when { color: var(--muted); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.timeline p { color: var(--muted); font-size: 0.95rem; margin-top: 4px; }
+.timeline .tag { font-size: 0.8rem; font-weight: 600; color: var(--accent); margin-left: 6px; }
+@media (max-width: 520px) { .timeline li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* Team */
+.team { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; }
+.team div { padding-block: 4px; }
+.team dt { font-weight: 600; }
+.team dd { margin: 2px 0 0; color: var(--muted); font-size: 0.95rem; }
+.team-group { margin-top: 40px; }
+.team-group h3 { margin-bottom: 16px; }
+@media (max-width: 600px) { .team { grid-template-columns: minmax(0, 1fr); } }
+
+footer { border-top: 1px solid var(--line); }
+footer .wrap { padding-block: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; font-size: 0.9rem; color: var(--muted); }
+footer p { max-width: 60ch; }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top"><b>Iris</b><span>by Көзім AI</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#team">Team</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Retina screening with a smartphone, for clinics that have no eye doctor</h1>
+        <p class="lede">Iris is a low-cost attachment that turns a phone camera into a fundus camera, and an AI model that checks the photo for signs of 8 eye conditions in seconds. A doctor reviews every result.</p>
+        <ul class="facts">
+          <li>Pilot at Sono8 Clinic, Astana, since October 2026</li>
+          <li>Prize-winner, Republican Competition of Scientific Projects (РКНП) 2026</li>
+        </ul>
+      </div>
+      <canvas id="iris" tabindex="0" role="img" aria-label="Drawing of a human iris. Clicking it narrows the pupil, as bright light does."></canvas>
+    </div>
+  </section>
+
+  <div class="notice">
+    <div class="wrap"><strong>Iris is a screening aid, not a medical device.</strong> It does not diagnose or prescribe treatment. A doctor reviews every result and makes the final decision.</div>
+  </div>
+
+  <section class="block" id="problem">
+    <div class="wrap">
+      <div class="head">
+        <h2>Most blinding eye diseases have no early symptoms</h2>
+        <p>Glaucoma, diabetic retinopathy and macular degeneration can develop for years before a person notices anything. Finding them early takes a photo of the retina and someone who can read it.</p>
+      </div>
+      <div class="two">
+        <div class="text">
+          <p>The World Health Organization estimates that 2.2 billion people live with a vision impairment, and that in at least 1 billion of those cases it could have been prevented or has not been treated.</p>
+          <p>A fundus camera costs thousands of dollars, and ophthalmologists work mostly in big cities. In district clinics and villages there is often neither, so people with diabetes or a family history of glaucoma go years without a retinal exam.</p>
+          <p class="muted small">Source: WHO, <i>Blindness and vision impairment</i> fact sheet.</p>
+        </div>
+        <figure class="chart-eye">
+          <div class="sivtsev" aria-hidden="true">
+            <span class="d">D 50.0</span><span class="row" style="font-size:2.6rem">Ш Б</span><span class="v">V 0.1</span>
+            <span class="d">D 25.0</span><span class="row" style="font-size:1.9rem">М Н К</span><span class="v">V 0.2</span>
+            <span class="d">D 16.7</span><span class="row" style="font-size:1.45rem">Ы М Б Ш</span><span class="v">V 0.3</span>
+            <span class="d">D 12.5</span><span class="row" style="font-size:1.15rem">Б Ы Н К М</span><span class="v">V 0.4</span>
+            <span class="d">D 10.0</span><span class="row" style="font-size:0.95rem">И Н Ш М К</span><span class="v">V 0.5</span>
+            <span class="d">D 8.33</span><span class="row" style="font-size:0.8rem">Н Ш Ы И К Б</span><span class="v">V 0.6</span>
+            <span class="d">D 7.14</span><span class="row" style="font-size:0.68rem">Ш И Н Б М К</span><span class="v">V 0.7</span>
+            <span class="d">D 5.00</span><span class="row" style="font-size:0.55rem">Б К Ш М Ы Н И</span><span class="v">V 1.0</span>
+          </div>
+          <figcaption>The Sivtsev chart from the school eye test measures how sharply you see. It says nothing about the retina or the optic nerve: you can read the bottom line and still have glaucoma.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="two">
+        <div>
+          <div class="head">
+            <h2>How a screening works</h2>
+          </div>
+          <ol class="steps">
+            <li><b>Take the photo</b><span>The Iris attachment clips onto a smartphone and lets clinic staff photograph the back of the eye.</span></li>
+            <li><b>Check that it is a fundus photo</b><span>If the image does not look like a retina, the app warns before running the model.</span></li>
+            <li><b>Run the model</b><span>Iris gives a score for each of 8 conditions, the threshold it is compared against, and a Grad-CAM heatmap of the area the model relied on.</span></li>
+            <li><b>Doctor review</b><span>The doctor confirms or rejects each finding, writes a conclusion and signs. The result is saved to the patient's history and exported as a one-page PDF report.</span></li>
+          </ol>
+        </div>
+        <div>
+          <h3>What the model looks for</h3>
+          <ul class="conditions">
+            <li>Referable diabetic retinopathy</li>
+            <li>Diabetic retinopathy</li>
+            <li>Glaucoma</li>
+            <li>Age-related macular degeneration</li>
+            <li>Pathological myopia</li>
+            <li>Drusen</li>
+            <li>Retinal vein occlusion</li>
+            <li>Retinitis</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="results">
+    <div class="wrap">
+      <div class="head">
+        <h2>Results</h2>
+        <p>The current model, v7, is a ConvNeXt-Tiny classifier at 448 px, trained on 21,277 fundus images from 11 public datasets. One dataset, JSIEC, was kept out of training entirely and used only as an external test.</p>
+      </div>
+      <div class="two">
+        <div>
+          <table>
+            <thead><tr><th>Version</th><th>Test set</th><th>Images</th><th>ROC-AUC</th></tr></thead>
+            <tbody>
+              <tr class="cur"><td>v7, Dec 2026</td><td>External (JSIEC)</td><td class="n">695</td><td class="n">0.961</td></tr>
+              <tr class="cur"><td>v7, Dec 2026</td><td>Internal, held out</td><td class="n">4,184</td><td class="n">0.965</td></tr>
+              <tr><td>v6, Aug 2026</td><td>Internal, held out</td><td class="n">4,089</td><td class="n">0.920</td></tr>
+              <tr><td>First version</td><td>Internal, held out</td><td class="n">1,043</td><td class="n">0.866</td></tr>
+            </tbody>
+          </table>
+          <p class="table-note">Macro ROC-AUC across conditions. Test sets differ between versions, so rows are not directly comparable. Drusen and retinitis, which have the fewest examples, score lowest.</p>
+        </div>
+        <div class="explain">
+          <h3>What ROC-AUC means</h3>
+          <p>Take one photo that has a sign of disease and one that does not. ROC-AUC is the chance that the model gives the first one the higher score: 0.5 is a coin flip, 1.0 is perfect.</p>
+          <p>It measures how well the model separates the two groups. It does not tell you how the model will do on another clinic's camera and patients, which is why the next step is testing on images from Kazakhstan.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="limits">
+    <div class="wrap">
+      <div class="two">
+        <div>
+          <h2>How it is built</h2>
+          <ul class="plain">
+            <li>The attachment is cheap to make, so a clinic does not need to buy a fundus camera to start screening.</li>
+            <li>Every finding comes with a heatmap, so the doctor can see whether the model looked at the optic disc, the macula or somewhere irrelevant.</li>
+            <li>The training data is described by split files and SHA-256 manifests, so every dataset can be downloaded again and checked file by file.</li>
+          </ul>
+        </div>
+        <div class="limits">
+          <h2>Known limits</h2>
+          <ul class="plain">
+            <li>Trained on public datasets from other countries and not yet validated on patients in Kazakhstan.</li>
+            <li>May raise false alarms on photos from cameras it has not seen, or on conditions outside its 8 classes.</li>
+            <li>Decision thresholds need to be recalibrated on clinic data before routine use.</li>
+            <li>Results depend heavily on photo quality.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="roadmap">
+    <div class="wrap">
+      <div class="head">
+        <h2>Roadmap</h2>
+      </div>
+      <ol class="timeline">
+        <li><span class="when">Aug–Sep 2026</span><div><h3>Trial with a doctor</h3><p>An ophthalmologist at Sono8 Clinic reviewed the prototype's output on more than 100 images.</p></div></li>
+        <li><span class="when">Since Oct 2026</span><div><h3>Clinical pilot <span class="tag">in progress</span></h3><p>Iris is used alongside doctors at Sono8 Clinic.</p></div></li>
+        <li><span class="when">Dec 2026</span><div><h3>Model v7</h3><p>New architecture and a rebuilt dataset. 0.965 on the internal test and 0.961 on the external one. Replaced every earlier model in the app.</p></div></li>
+        <li><span class="when">Next</span><div><h3>Validation in Kazakhstan</h3><p>Recalibrate and test on images from partner clinics, collect more data for rare conditions, and add hypertensive retinopathy.</p></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="team">
+    <div class="wrap">
+      <div class="head">
+        <h2>Team</h2>
+      </div>
+      <dl class="team">
+        <div><dt>Amirkhan Kopbayev</dt><dd>Founder</dd></div>
+        <div><dt>Agzamkhan Nurali</dt><dd>Co-founder</dd></div>
+        <div><dt>Zhandarbek Khamzin</dt><dd>Engineer</dd></div>
+        <div><dt>Shyngyskhan Abdesh</dt><dd>Research, media and finance</dd></div>
+      </dl>
+      <div class="team-group">
+        <h3>Advisors and partners</h3>
+        <dl class="team">
+          <div><dt>Nazgul Mussina</dt><dd>Scientific supervisor</dd></div>
+          <div><dt>David O'Neil</dt><dd>Professor, Northwestern University</dd></div>
+          <div><dt>Imantay Okeyuly</dt><dd>Ophthalmologist, Sono8 Clinic. Led the clinical trial of the prototype</dd></div>
+          <div><dt>Sono8 Clinic</dt><dd>Clinical partner, hosting the pilot</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Iris is a screening aid, not a medical device and not a diagnosis.</p>
+    <p>© 2026 Kozim AI · Astana, Kazakhstan</p>
+  </div>
+</footer>
+
+<script>
+{
+  const canvas = document.getElementById("iris");
+  const ctx = canvas.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  const fibers = [];
+  for (let i = 0; i < 900; i++) {
+    const light = rnd() < 0.55;
+    fibers.push({
+      a: (i / 900) * Math.PI * 2 + (rnd() - 0.5) * 0.02,
+      len: 0.78 + rnd() * 0.2,
+      w: 0.4 + rnd() * 1.1,
+      bend: (rnd() - 0.5) * 0.12,
+      col: light ? "rgba(196,222,224," + (0.12 + rnd() * 0.3).toFixed(2) + ")"
+                 : "rgba(14,34,40," + (0.15 + rnd() * 0.3).toFixed(2) + ")"
+    });
+  }
+  const crypts = [];
+  for (let j = 0; j < 26; j++) crypts.push({ a: rnd() * Math.PI * 2, r: 0.5 + rnd() * 0.3, s: 0.02 + rnd() * 0.035 });
+  const collar = [];
+  for (let k = 0; k <= 72; k++) collar.push(1 + (rnd() - 0.5) * 0.12);
+  collar[72] = collar[0];
+
+  let pupil = 0.42, size = 0;
+
+  function draw() {
+    const dpr = window.devicePixelRatio || 1;
+    const css = canvas.clientWidth;
+    if (!css) return;
+    if (css !== size) {
+      size = css;
+      canvas.width = Math.round(css * dpr);
+      canvas.height = Math.round(css * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const c = css / 2, R = c * 0.97, P = R * pupil;
+    ctx.clearRect(0, 0, css, css);
+
+    const g = ctx.createRadialGradient(c, c, P, c, c, R);
+    g.addColorStop(0, "#4E7A80");
+    g.addColorStop(0.45, "#3F6A72");
+    g.addColorStop(0.85, "#284952");
+    g.addColorStop(1, "#14262C");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
+
+    const h = ctx.createRadialGradient(c, c, P, c, c, P + R * 0.32);
+    h.addColorStop(0, "rgba(201,138,40,0.85)");
+    h.addColorStop(0.55, "rgba(185,122,30,0.35)");
+    h.addColorStop(1, "rgba(185,122,30,0)");
+    ctx.fillStyle = h;
+    ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
+
+    ctx.lineCap = "round";
+    fibers.forEach(f => {
+      const r0 = P * 1.02, r1 = R * f.len;
+      const a1 = f.a + f.bend;
+      const am = f.a + f.bend * 0.3 + Math.sin(f.a * 9) * 0.02;
+      const rm = (r0 + r1) / 2;
+      ctx.strokeStyle = f.col;
+      ctx.lineWidth = f.w;
+      ctx.beginPath();
+      ctx.moveTo(c + Math.cos(f.a) * r0, c + Math.sin(f.a) * r0);
+      ctx.quadraticCurveTo(c + Math.cos(am) * rm, c + Math.sin(am) * rm, c + Math.cos(a1) * r1, c + Math.sin(a1) * r1);
+      ctx.stroke();
+    });
+
+    crypts.forEach(k => {
+      const rr = P + (R - P) * k.r;
+      ctx.save();
+      ctx.translate(c + Math.cos(k.a) * rr, c + Math.sin(k.a) * rr);
+      ctx.rotate(k.a);
+      ctx.fillStyle = "rgba(10,24,28,0.35)";
+      ctx.beginPath(); ctx.ellipse(0, 0, R * k.s * 1.6, R * k.s * 0.7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+
+    const cr = P + (R - P) * 0.28;
+    ctx.strokeStyle = "rgba(225,200,150,0.45)";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    for (let n = 0; n <= 72; n++) {
+      const a = (n / 72) * Math.PI * 2, rr2 = cr * collar[n];
+      const x = c + Math.cos(a) * rr2, y = c + Math.sin(a) * rr2;
+      n ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+
+    const l = ctx.createRadialGradient(c, c, R * 0.86, c, c, R);
+    l.addColorStop(0, "rgba(8,18,22,0)");
+    l.addColorStop(1, "rgba(8,18,22,0.9)");
+    ctx.fillStyle = l;
+    ctx.beginPath(); ctx.arc(c, c, R, 0, Math.PI * 2); ctx.fill();
+
+    const p = ctx.createRadialGradient(c, c, 0, c, c, P);
+    p.addColorStop(0, "#030607");
+    p.addColorStop(0.9, "#070D0F");
+    p.addColorStop(1, "#1A2A2E");
+    ctx.fillStyle = p;
+    ctx.beginPath(); ctx.arc(c, c, P, 0, Math.PI * 2); ctx.fill();
+
+    const hx = c - R * 0.28, hy = c - R * 0.3;
+    const hl = ctx.createRadialGradient(hx, hy, 0, hx, hy, R * 0.12);
+    hl.addColorStop(0, "rgba(255,255,255,0.9)");
+    hl.addColorStop(0.4, "rgba(255,255,255,0.35)");
+    hl.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = hl;
+    ctx.beginPath(); ctx.arc(hx, hy, R * 0.12, 0, Math.PI * 2); ctx.fill();
+  }
+
+  let anim = null;
+  function animateTo(target, ms, then) {
+    const from = pupil;
+    let t0 = null;
+    if (anim) cancelAnimationFrame(anim);
+    function step(t) {
+      if (t0 === null) t0 = t;
+      const k = Math.min(1, (t - t0) / ms);
+      pupil = from + (target - from) * (1 - Math.pow(1 - k, 3));
+      draw();
+      if (k < 1) anim = requestAnimationFrame(step);
+      else { anim = null; if (then) then(); }
+    }
+    anim = requestAnimationFrame(step);
+  }
+
+  function lightReflex() {
+    if (reduce) { pupil = 0.24; draw(); return; }
+    animateTo(0.2, 500, () => setTimeout(() => animateTo(0.27, 2200), 600));
+  }
+
+  if (reduce) { pupil = 0.27; draw(); }
+  else { draw(); setTimeout(() => animateTo(0.27, 1600), 400); }
+
+  canvas.addEventListener("click", lightReflex);
+  canvas.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lightReflex(); }
+  });
+  const ro = new ResizeObserver(draw);
+  ro.observe(canvas);
+}
+</script>
+</body>
+</html>

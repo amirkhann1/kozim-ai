@@ -25,6 +25,7 @@ Referable diabetic retinopathy, diabetic retinopathy, glaucoma, age-related macu
 |---|---|
 | `iris/` | FastAPI server: API, accounts, patients, reports |
 | `site_classic/` | Web interface (Russian) |
+| `website/` | Public landing page (single static `index.html`) |
 | `app_v7/` | Lightweight local app for the v7 model |
 | `tools/` | Helper scripts |
 

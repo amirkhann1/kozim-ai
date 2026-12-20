@@ -219,3 +219,18 @@ tr.no-hover:hover { background: none; }
 .is-detected .bar-fill { background: var(--alert-fill); }
 .bar-thr { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); }
 .finding-meta { margin-top: 6px; color: var(--muted); font-size: 13px; }
+
+/* ---------- review ---------- */
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+.vbtn { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--r); background: var(--surface); color: var(--text-2); font-size: 14px; cursor: pointer; }
+.vbtn:hover:not(:disabled) { border-color: var(--accent); }
+.vbtn[aria-pressed="true"].vbtn-confirmed { background: var(--accent); border-color: var(--accent); color: #fff; }
+.vbtn[aria-pressed="true"].vbtn-rejected { background: #5B6664; border-color: #5B6664; color: #fff; }
+.vbtn:disabled { cursor: default; opacity: .75; }
+.verdict-small { margin-top: 6px; }
+.verdict-small .vbtn { min-height: 30px; padding: 0 10px; font-size: 13px; }
+.verdict-hint { color: var(--warn-ink); font-size: 13px; }
+.review { display: grid; gap: 14px; padding: 18px 20px 20px; }
+.signed { color: var(--accent); font-weight: 600; }
+.review-danger { padding-top: 6px; border-top: 1px solid var(--line); }
+.link-danger { min-height: 36px; padding: 0; border: 0; background: none; color: var(--alert); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }

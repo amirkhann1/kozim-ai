@@ -126,6 +126,112 @@
     }));
   };
 
+  /* ---------- review ---------- */
+  const VERDICT = { confirmed: 'Подтверждаю', rejected: 'Не согласен' };
+  Iris.verdictControls = (a, current, onChange, prominent) => {
+    const buttons = Object.entries(VERDICT).map(([value, label]) => h('button', {
+      type: 'button', class: `vbtn vbtn-${value}`, 'aria-pressed': String(current === value),
+      onclick: () => onChange(current === value ? null : value),
+    }, label));
+    return h('div', { class: prominent ? 'verdict' : 'verdict verdict-small', role: 'group', 'aria-label': `Решение врача: ${a.name}` },
+      buttons, prominent && !current ? h('span', { class: 'verdict-hint' }, 'Нужно решение') : null);
+  };
+
+  let unloadReview = null;
+  window.addEventListener('beforeunload', e => {
+    if (unloadReview && unloadReview()) { e.preventDefault(); e.returnValue = ''; }
+  });
+
+  Iris.mountReview = (node, view) => {
+    const { study, findings } = view;
+    const analyses = study.result.analyses || [];
+    const review = study.review || {};
+    const state = { verdicts: { ...(review.verdicts || {}) }, dirty: false, locked: study.status === 'reviewed', busy: false };
+    const slot = node.querySelector('.review-slot');
+    const studyHref = `/patients/${encodeURIComponent(study.patient_label)}`;
+
+    const conclusion = h('textarea', { id: 'rv-conclusion', rows: 4, maxlength: 3000 });
+    const recommendation = h('textarea', { id: 'rv-recommendation', rows: 3, maxlength: 3000 });
+    conclusion.value = review.conclusion || '';
+    recommendation.value = review.recommendation || '';
+    const hint = h('p', { class: 'hint', 'aria-live': 'polite' });
+    const error = h('p', { class: 'form-error', role: 'alert' });
+    const signed = h('p', { class: 'signed' });
+    const actions = h('div', { class: 'actions' });
+
+    const markDirty = () => { state.dirty = true; error.textContent = ''; paint(); };
+    conclusion.addEventListener('input', markDirty);
+    recommendation.addEventListener('input', markDirty);
+
+    function missing() {
+      const out = [];
+      const n = analyses.filter(a => a.result === 'signs_detected' && !state.verdicts[a.id]).length;
+      if (n) out.push(`решение по ${n} ${Iris.plural(n, ['находке', 'находкам', 'находкам'])}`);
+      if (!conclusion.value.trim()) out.push('заключение');
+      return out;
+    }
+
+    function paint() {
+      Iris.renderFindings(findings, analyses, study.result.comparison, state.verdicts, (id, value) => {
+        if (state.locked) return;
+        if (value) state.verdicts[id] = value; else delete state.verdicts[id];
+        markDirty();
+      });
+      findings.querySelectorAll('.vbtn').forEach(b => { b.disabled = state.locked || state.busy; });
+      conclusion.readOnly = recommendation.readOnly = state.locked;
+      const left = missing();
+      signed.hidden = !state.locked;
+      if (state.locked) signed.textContent = `Подписано ${Iris.dateRu(study.reviewed_at)} · ${review.reviewer || ''}`.trim();
+      hint.textContent = state.locked ? '' : (left.length ? `Осталось: ${left.join(', ')}` : 'Всё готово к подписи');
+      const pdf = Iris.link(`/report/${encodeURIComponent(study.id)}?print=1`, { class: 'btn btn-ghost', target: '_blank', rel: 'noopener' }, 'Открыть PDF');
+      pdf.removeAttribute('data-link');
+      actions.replaceChildren(...(state.locked
+        ? [pdf, h('button', { type: 'button', class: 'btn btn-ghost', onclick: () => { state.locked = false; paint(); } }, 'Изменить')]
+        : [h('button', { type: 'button', class: 'btn btn-ghost', disabled: state.busy, onclick: () => save(false) }, 'Сохранить черновик'),
+          h('button', { type: 'button', class: 'btn', disabled: state.busy || left.length > 0, onclick: () => save(true) }, 'Подписать')]));
+    }
+
+    async function save(final) {
+      state.busy = true; paint();
+      try {
+        await api(`/api/studies/${encodeURIComponent(study.id)}/review`, { method: 'POST', body: {
+          verdicts: state.verdicts, conclusion: conclusion.value, recommendation: recommendation.value, final } });
+        state.dirty = false;
+        Iris.toast(final ? 'Заключение подписано' : 'Черновик сохранён');
+        Iris.refresh();
+      } catch (e) {
+        error.textContent = e.message;
+        state.busy = false; paint();
+      }
+    }
+
+    async function remove() {
+      const ok = await Iris.confirmDialog(
+        `Удалить исследование от ${Iris.dateRu(study.study_meta?.study_date || study.created_at)}? Снимок и заключение удалятся, это нельзя отменить.`,
+        { ok: 'Удалить', danger: true });
+      if (!ok) return;
+      try {
+        await api(`/api/studies/${encodeURIComponent(study.id)}`, { method: 'DELETE' });
+        state.dirty = false;
+        Iris.toast('Исследование удалено');
+        Iris.go(studyHref, { replace: true });
+      } catch (e) { Iris.toast(e.message); }
+    }
+
+    Iris.beforeLeave(async () => !state.dirty || Iris.confirmDialog('Есть несохранённые изменения. Уйти без сохранения?',
+      { ok: 'Уйти', cancel: 'Остаться', danger: true }));
+    unloadReview = () => node.isConnected && state.dirty;
+
+    slot.replaceChildren(h('div', { class: 'review' },
+      h('h2', {}, 'Заключение врача'),
+      h('div', { class: 'field' }, h('label', { for: 'rv-conclusion' }, 'Заключение'), conclusion),
+      h('div', { class: 'field' }, h('label', { for: 'rv-recommendation' }, 'Рекомендация'), recommendation),
+      signed, error, actions, hint,
+      h('div', { class: 'review-danger' },
+        h('button', { type: 'button', class: 'link-danger', onclick: remove }, 'Удалить исследование'))));
+    paint();
+  };
+
   async function studyScreen({ id }) {
     let study;
     try { study = (await api(`/api/studies/${encodeURIComponent(id)}`)).study; } catch (e) {

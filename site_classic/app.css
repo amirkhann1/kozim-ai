@@ -133,3 +133,14 @@ td a:hover { text-decoration: underline; }
 .auth-brand span { display: block; color: var(--muted); font-size: 14px; font-weight: 400; }
 .auth-form { display: grid; gap: 14px; padding: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
 .auth-alt { color: var(--muted); }
+
+/* ---------- patients ---------- */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-bottom: 14px; }
+.search { flex: 0 1 320px; }
+.patients-table { min-width: 760px; }
+tr.no-hover { cursor: default; }
+tr.no-hover:hover { background: none; }
+.dialog-wide { width: min(640px, calc(100% - 32px)); }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 16px; }
+.field-check { align-content: end; }

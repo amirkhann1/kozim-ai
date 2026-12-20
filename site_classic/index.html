@@ -3,9 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
 <title>Iris</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script defer src="/js/core.js"></script>
+<script defer src="/js/auth.js"></script>
 </head>
 <body>
-<main id="screen"></main>
+<div class="app">
+  <nav id="side" class="side" aria-label="Основное меню" hidden></nav>
+  <div class="main-col">
+    <div id="banner" class="banner" role="alert" hidden>
+      <span>Нет связи с сервером Iris. Запустите Iris.bat и нажмите «Повторить».</span>
+      <button type="button" id="banner-retry" class="btn btn-small">Повторить</button>
+    </div>
+    <main id="screen" tabindex="-1"></main>
+    <footer class="foot">Iris — исследовательский прототип, не медицинское изделие. Оценки модели не являются диагнозом: решение принимает врач.</footer>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="confirm" class="dialog">
+  <form method="dialog">
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button value="cancel" class="btn btn-ghost" id="confirm-cancel">Отмена</button>
+      <button value="ok" class="btn" id="confirm-ok">Да</button>
+    </div>
+  </form>
+</dialog>
 </body>
 </html>

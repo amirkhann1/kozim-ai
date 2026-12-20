@@ -47,6 +47,7 @@ async function startServer() {
 async function openBrowser(viewport = { width: 1280, height: 800 }) {
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport });
+  context.setDefaultTimeout(5000);
   const page = await context.newPage();
   return { browser, context, page };
 }

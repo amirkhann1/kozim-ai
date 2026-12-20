@@ -87,46 +87,7 @@
       closeMenu(); menu.focus();
     }
   });
-  const panels = {
-    upload: '<h3>Начните с исследования</h3><p>Тип снимка определяет доступные оценки.</p><div class="ka-demo-upload"><b aria-hidden="true"><i class="ic" data-icon="upload" aria-hidden="true"></i></b><span>Место для вашего снимка</span><small>Глазное дно · ОКТ · другие исследования</small></div><p class="ka-demo-footnote">Это обзор. Для загрузки откройте страницу анализа.</p>',
-    report: '<h3>Результат, который можно разобрать</h3><p>Каждая оценка сопровождается объяснением.</p><div class="ka-demo-report" aria-hidden="true"><div class="kz-gauge kz-gauge-lg"><svg viewBox="0 0 80 80"><circle class="kz-g-track" cx="40" cy="40" r="32"/><circle class="kz-g-value" cx="40" cy="40" r="32" pathLength="100" style="stroke-dashoffset:34"/><line class="kz-g-tick" x1="40" y1="2" x2="40" y2="14" transform="rotate(180 40 40)"/></svg><strong>66<small>%</small></strong></div><div class="ka-demo-bars"><div><span>Оценка</span><i style="--w:66%"></i></div><div><span>Порог</span><i style="--w:50%"></i></div><div><span>Запас</span><i style="--w:16%"></i></div><small>Пример интерфейса</small></div></div><div class="ka-demo-row"><b>Оценка модели</b><span class="ka-demo-chip">Зависит от снимка</span></div><div class="ka-demo-row"><b>Порог срабатывания</b><span>Для каждого модуля</span></div><div class="ka-demo-row"><b>Что означает результат</b><span>Подробное объяснение</span></div><p class="ka-demo-footnote">Здесь показана структура отчёта, а не медицинский результат.</p>',
-    history: '<h3>Исследования в одном месте</h3><p>Возвращайтесь к снимкам и сохранённым отчётам.</p><div class="ka-demo-trend" aria-hidden="true"><svg viewBox="0 0 320 96"><path class="kz-grid-line" d="M0 24H320M0 48H320M0 72H320"/><path class="kz-demo-area" d="M10 70 C50 66 70 44 110 48 S170 64 210 40 S270 22 310 26 L310 96 L10 96 Z"/><path class="kz-demo-line" pathLength="100" d="M10 70 C50 66 70 44 110 48 S170 64 210 40 S270 22 310 26"/><circle cx="10" cy="70" r="4"/><circle cx="110" cy="48" r="4"/><circle cx="210" cy="40" r="4"/><circle cx="310" cy="26" r="5"/></svg><div><span>Янв</span><span>Апр</span><span>Июл</span><span>Окт</span></div></div><div class="ka-demo-row"><b><i class="ic" data-icon="retina" aria-hidden="true"></i> Глазное дно</b><span class="ka-demo-chip">Пример записи</span></div><div class="ka-demo-row"><b><i class="ic" data-icon="oct" aria-hidden="true"></i> ОКТ сетчатки</b><span class="ka-demo-chip">Пример записи</span></div><div class="ka-demo-row"><b><i class="ic" data-icon="history" aria-hidden="true"></i> Дата и сторона глаза</b><span>В карточке исследования</span></div><p class="ka-demo-footnote">Демонстрационная история. Данные пациентов не используются.</p>'
-  };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const content = document.querySelector('#ka-demo-content');
-  document.querySelectorAll('[data-demo]').forEach(button => {
-    button.addEventListener('click', () => {
-      document.querySelectorAll('[data-demo]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-      content.innerHTML = panels[button.dataset.demo];
-      if (!motion.matches && content.animate) content.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:220,easing:'ease-out'});
-    });
-  });
-  content.innerHTML = panels.upload;
-  const form = document.querySelector('#ka-roi-form');
-  form.addEventListener('submit', event => event.preventDefault());
-  function calculate() {
-    const volume = Number(document.querySelector('#ka-volume').value);
-    const before = document.querySelector('#ka-before');
-    const after = document.querySelector('#ka-after');
-    document.querySelector('#ka-volume-value').textContent = String(volume);
-    const output = document.querySelector('#ka-roi-output');
-    const caption = document.querySelector('#ka-roi-caption');
-    if (!before.validity.valid || !after.validity.valid) {
-      output.textContent = '—'; caption.textContent = 'Введите время от 0 до 120 минут'; return;
-    }
-    const hours = volume * 22 * (Number(before.value) - Number(after.value)) / 60;
-    const beforeHours = volume * 22 * Number(before.value) / 60;
-    const afterHours = volume * 22 * Number(after.value) / 60;
-    const peak = Math.max(beforeHours, afterHours, 1);
-    const hoursCopy = value => value.toLocaleString('ru-RU', {maximumFractionDigits: 1}) + ' ч';
-    document.querySelector('#ka-bar-before').style.width = `${Math.max(1, beforeHours / peak * 100)}%`;
-    document.querySelector('#ka-bar-after').style.width = `${Math.max(1, afterHours / peak * 100)}%`;
-    document.querySelector('#ka-bar-before-copy').textContent = hoursCopy(beforeHours);
-    document.querySelector('#ka-bar-after-copy').textContent = hoursCopy(afterHours);
-    output.textContent = Math.abs(hours).toLocaleString('ru-RU', {maximumFractionDigits:1}) + ' ч';
-    caption.textContent = hours < 0 ? 'дополнительно требуется за 22 рабочих дня' : hours === 0 ? 'изменение времени за 22 рабочих дня' : 'высвобождается за 22 рабочих дня';
-  }
-  form.addEventListener('input', calculate); calculate();
   let observer;
   if ('IntersectionObserver' in window) {
     observer = new IntersectionObserver(entries => entries.forEach(entry => {
@@ -159,18 +120,10 @@
   root.classList.add('kz-motion');
 
   /* ---------- Counters ---------- */
-  function tween(el, to, from = 0, duration = 1300) {
+  function tween(el, to) {
     if (!el) return;
-    cancelAnimationFrame(el._kzFrame);
     el.dataset.shown = String(to);
-    if (still() || from === to) { el.textContent = fmt(to); return; }
-    const start = performance.now();
-    const step = now => {
-      const t = Math.min(1, (now - start) / duration);
-      el.textContent = fmt(from + (to - from) * ease(t));
-      if (t < 1) el._kzFrame = requestAnimationFrame(step);
-    };
-    el._kzFrame = requestAnimationFrame(step);
+    el.textContent = fmt(to);
   }
   /* Animate elements whose text was just set to a new number (cabinet metrics). */
   function countUp(elements) {
@@ -182,28 +135,11 @@
       tween(el, to, from, 900);
     });
   }
-  const countObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    countObserver.unobserve(entry.target);
-    entry.target.dataset.counted = '1';
-    tween(entry.target, Number(entry.target.dataset.count), 0);
-  }), {threshold: .4}) : null;
   function watchCounts() {
-    document.querySelectorAll('[data-count]').forEach(el => {
-      if (el.dataset.counted) return;
-      if (!countObserver || still()) { el.textContent = fmt(Number(el.dataset.count)); return; }
-      el.textContent = '0';
-      countObserver.observe(el);
-    });
+    document.querySelectorAll('[data-count]').forEach(el => { el.textContent = fmt(Number(el.dataset.count)); });
   }
-  /* Live values arrived from /api/status: update counters already shown. */
-  function refreshCounts() {
-    document.querySelectorAll('[data-count]').forEach(el => {
-      const to = Number(el.dataset.count);
-      if (el.dataset.counted) tween(el, to, Number(el.dataset.shown) || 0, 700);
-      else if (!countObserver || still()) el.textContent = fmt(to);
-    });
-  }
+  /* Live values arrived from /api/status: update the numbers shown. */
+  const refreshCounts = watchCounts;
 
   /* ---------- Reveal: deferred animations + staggered grids ---------- */
   const revealObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => entries.forEach(entry => {
@@ -219,44 +155,12 @@
     });
   }
 
-  /* ---------- Spotlight that follows the pointer on cards ---------- */
-  const spotSelector = '.ka-bento article, .ka-number, .data-stat, .fact-panel, .kz-chart-card, .portal-card, .overview-metric, .metric, .security-item, .result-card, .ka-calculator, .gate';
-  document.addEventListener('pointermove', event => {
-    const card = event.target.closest?.(spotSelector);
-    if (!card) return;
-    card.classList.add('kz-spot');
-    const box = card.getBoundingClientRect();
-    card.style.setProperty('--mx', `${event.clientX - box.left}px`);
-    card.style.setProperty('--my', `${event.clientY - box.top}px`);
-  }, {passive: true});
-
-  /* ---------- Header: scroll progress + raised state ---------- */
+  /* ---------- Header: raised state on scroll ---------- */
   const header = document.querySelector('header');
-  const bar = document.createElement('span');
-  bar.className = 'kz-scroll-progress';
-  bar.setAttribute('aria-hidden', 'true');
-  header?.appendChild(bar);
-  let ticking = false;
-  function onScroll() {
-    ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? Math.min(1, scrollY / max) : 0})`;
-    header?.classList.toggle('is-raised', scrollY > 8);
-  }
-  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, {passive: true});
+  const onScroll = () => header?.classList.toggle('is-raised', scrollY > 8);
+  addEventListener('scroll', onScroll, {passive: true});
   onScroll();
 
-  /* ---------- Hero: subtle parallax of the optical lens ---------- */
-  const optics = document.querySelector('.ka-optics');
-  optics?.addEventListener('pointermove', event => {
-    if (still()) return;
-    const box = optics.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width - .5;
-    const y = (event.clientY - box.top) / box.height - .5;
-    optics.style.setProperty('--px', `${(x * 14).toFixed(1)}px`);
-    optics.style.setProperty('--py', `${(y * 14).toFixed(1)}px`);
-  });
-  optics?.addEventListener('pointerleave', () => { optics.style.setProperty('--px', '0px'); optics.style.setProperty('--py', '0px'); });
 
   /* ---------- Chart builders ---------- */
   const palette = ['var(--viz-1)', 'var(--viz-2)', 'var(--viz-3)', 'var(--viz-4)', 'var(--viz-5)', 'var(--viz-6)', 'var(--viz-7)'];
@@ -519,7 +423,7 @@
 
 /* App shell: page title in the top bar follows the current route. */
 (() => {
-  const titles = {'/': ['Iris', 'Главная'], '/analysis': ['Новое исследование', 'Анализ снимка'], '/cabinet': ['Личное пространство', 'Кабинет'], '/articles': ['Здоровье глаз', 'Статьи'], '/problem': ['Почему Iris', 'О проекте']};
+  const titles = {'/': ['Iris', 'Главная'], '/analysis': ['Iris', 'Анализ снимка'], '/cabinet': ['Iris', 'Кабинет'], '/articles': ['Iris', 'Статьи'], '/problem': ['Iris', 'О проекте']};
   const eyebrow = document.querySelector('#topbar-eyebrow'), title = document.querySelector('#topbar-title');
   function update(path) {
     const [kicker, name] = titles[path] || titles['/'];

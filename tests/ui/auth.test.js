@@ -62,8 +62,9 @@ test('closed server shows the connection banner', async () => {
     await signIn(page, own.url);
     await own.stop();
     await page.evaluate(() => window.Iris.api('/api/status').catch(() => null));
-    await page.getByText('Нет связи с сервером Iris').waitFor();
-    await page.getByRole('button', { name: 'Повторить' }).waitFor();
+    const banner = page.locator('#banner');
+    await banner.getByText('Нет связи с сервером Iris').waitFor();
+    await banner.getByRole('button', { name: 'Повторить' }).waitFor();
   } finally { await own.stop(); }
 });
 

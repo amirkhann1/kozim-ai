@@ -32,6 +32,9 @@ Referable diabetic retinopathy, diabetic retinopathy, glaucoma, age-related macu
 
 Split CSVs and SHA-256 manifests describe the datasets, so they can be downloaded again and verified. The images themselves are not stored here.
 
+## Updating the interface on the PC
+Put `site_classic/` next to `tools/install/Install-Iris.bat` and `install-iris.ps1` (zip them together) and double-click `Install-Iris.bat` on the PC. It keeps the old interface as `site_classic_backup_<date>`, installs the new one, adds an "Iris" desktop shortcut and starts Iris. `iris_data` is not touched.
+
 ## Running locally (Windows)
 1. Install Python 3.12 and create the environment:
    `python -m venv .venv` then `.venv\Scripts\pip install -r requirements.txt`

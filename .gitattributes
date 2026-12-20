@@ -1,0 +1,2 @@
+tools/install/*.bat text eol=crlf
+tools/install/*.ps1 text eol=crlf

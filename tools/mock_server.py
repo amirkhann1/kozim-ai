@@ -265,11 +265,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send(status, json.dumps(obj, ensure_ascii=False).encode(), "application/json", extra)
 
     def body(self) -> dict:
-        n = int(self.headers.get("Content-Length") or 0)
-        if not n:
+        raw = getattr(self, "_raw", b"")
+        if not raw:
             return {}
         try:
-            d = json.loads(self.rfile.read(n))
+            d = json.loads(raw)
             return d if isinstance(d, dict) else {}
         except Exception:
             raise ApiError(400, "Некорректный запрос")
@@ -320,6 +320,9 @@ class Handler(BaseHTTPRequestHandler):
         self.handle_any("DELETE")
 
     def handle_any(self, method):
+        # always read the whole body, even when the request is refused early, so the
+        # connection stays in step for the next request (keep-alive)
+        self._raw = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         url = urlparse(self.path)
         path = unquote(url.path)
         try:
@@ -553,6 +556,13 @@ class Handler(BaseHTTPRequestHandler):
         sid = add_study(u["id"], label, eye, now_iso(), probs, location=clean(d.get("study_location"), 120))
         s = STATE["studies"][sid]
         s["study_type"] = "fundus_mono" if stype == "fundus_mono" else "fundus_color"
+        if "not-eye" in str(item.get("filename", "")):     # forced run: what classic_server.summary_for returns
+            s["result"]["summary"].update(level="unclear", title="Результат ненадёжен: фото не похоже на снимок глазного дна",
+                                          text="Анализ запущен вручную. Оценки ниже нельзя использовать, пока не загружен "
+                                               "настоящий снимок сетчатки.")
+            s["result"]["quality"] = {"Снимок (качество 41/100)": {"status": "warning", "score": 41, "warnings": [
+                "фильтр не узнал в фото снимок глазного дна — анализ запущен вручную"]}}
+            s["result"]["model"]["fundus_score"] = 0.12
         s["result"]["study_meta"] = {"study_date": sdate, "study_location": clean(d.get("study_location"), 120)}
         return self.json(s["result"])
 

@@ -69,8 +69,12 @@
 
   async function patientsScreen() {
     const [patients, studies] = await Promise.all([Iris.loadPatients(), api(`/api/studies?limit=${STUDY_LIMIT}`).then(r => r.studies)]);
-    const lastStatus = {};
-    for (const st of studies) if (!(st.patient_label in lastStatus)) lastStatus[st.patient_label] = st.status;
+    const lastStatus = {}, lastPhoto = {};
+    for (const st of studies) {
+      if (!(st.patient_label in lastStatus)) lastStatus[st.patient_label] = st.status;
+      const taken = (st.study_meta?.study_date || st.created_at || '').slice(0, 10);
+      if (taken > (lastPhoto[st.patient_label] || '')) lastPhoto[st.patient_label] = taken;
+    }
     const state = { query: '', waiting: false };
     const waitingCount = patients.filter(p => p.pending > 0).length;
 
@@ -87,7 +91,7 @@
           h('td', {}, p.full_name || '—'),
           h('td', { class: 'num' }, [Iris.ageOf(p.birth_date), Iris.SEX[p.sex]].filter(Boolean).join(', ') || '—'),
           h('td', {}, p.diabetes ? 'Да' : ''),
-          h('td', { class: 'num' }, Iris.dateRu(p.last_study_at) || 'нет снимков'),
+          h('td', { class: 'num' }, Iris.dateRu(lastPhoto[p.code] || p.last_study_at) || 'нет снимков'),
           h('td', {}, statusBadge(lastStatus[p.code])),
           levelCell(p.last_level));
       }) : [emptyRow(patients.length ? 'Никого не нашлось. Измените поиск или фильтр.'
@@ -162,7 +166,7 @@
           h('td', { class: 'num muted' }, delta === null ? '' : `${delta > 0 ? '+' : ''}${delta} п.`));
       });
       return h('div', { class: 'trend-group' },
-        h('h3', {}, `${latest.study_name}, ${Iris.EYE[latest.eye_side].toLowerCase()} глаз · ${g.length} ${Iris.plural(g.length, ['снимок', 'снимка', 'снимков'])}`),
+        h('h3', {}, `${latest.study_name}, ${Iris.EYE_PHRASE[latest.eye_side] || latest.eye_side} · ${g.length} ${Iris.plural(g.length, ['снимок', 'снимка', 'снимков'])}`),
         h('div', { class: 'table-wrap' }, h('table', { class: 'trend-table' },
           h('thead', {}, h('tr', {}, ['Находка', 'Оценка по снимкам', 'Последняя', 'Изменение'].map(t => h('th', { scope: 'col' }, t)))),
           h('tbody', {}, rows))));

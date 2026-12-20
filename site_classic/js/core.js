@@ -94,6 +94,7 @@
   Iris.STATUS = { ai: 'Ждёт проверки', draft: 'Черновик', reviewed: 'Подписано' };
   Iris.LEVEL = { ok: 'Без находок модели', unclear: 'Неясно', attention: 'Есть находки', urgent: 'Срочно' };
   Iris.SEX = { m: 'муж.', f: 'жен.' };
+  Iris.EYE_PHRASE = { right: 'правый глаз (OD)', left: 'левый глаз (OS)', both: 'оба глаза (OU)', unknown: 'глаз не указан' };
 
   /* ---------- toast and confirm ---------- */
   let toastTimer;
@@ -119,7 +120,7 @@
 
   /* ---------- router ---------- */
   const routes = [];
-  let guard = null, navToken = 0, current = location.pathname + location.search;
+  let guard = null, navToken = 0, current = location.pathname + location.search, offline = false;
   Iris.route = (pattern, render, { open = false } = {}) => {
     const keys = [];
     const re = new RegExp('^' + pattern.replace(/:([a-z]+)/g, (_, k) => { keys.push(k); return '([^/]+)'; }) + '/?$');
@@ -154,6 +155,12 @@
       if (m) { match = r; r.keys.forEach((k, i) => { params[k] = decodeURIComponent(m[i + 1]); }); break; }
     }
     const open = Boolean(match && match.open);
+    if (!open && !Iris.user && offline) {
+      renderShell(true);
+      $('#screen').replaceChildren(h('section', { class: 'empty load-error' }, h('h1', { tabindex: -1 }, 'Нет связи с сервером Iris'),
+        h('p', {}, 'Запустите Iris.bat и нажмите «Повторить» в жёлтой полосе сверху.')));
+      return;
+    }
     if (!open && !Iris.user) {
       history.replaceState({}, '', '/login');
       return render();
@@ -178,6 +185,7 @@
     const h1 = screen.querySelector('h1');
     document.title = h1 ? `${h1.textContent} · Iris` : 'Iris';
     window.scrollTo(0, 0);
+    if (h1) { h1.setAttribute('tabindex', '-1'); h1.focus({ preventScroll: true }); }   // screen readers announce the new screen
   }
 
   document.addEventListener('click', e => {
@@ -260,6 +268,7 @@
     try { await Iris.api('/api/status'); } catch (e) { return; }
     if (!Iris.user) {
       try { const me = await Iris.api('/api/me'); if (me.user) await Iris.signedIn(me.user); } catch (e) { return; }
+      offline = false;
       render();
     } else if ($('#screen .load-error')) render();
   });
@@ -268,7 +277,7 @@
     try {
       const me = await Iris.api('/api/me');
       if (me.user) await Iris.signedIn(me.user);
-    } catch (e) { /* banner already shown */ }
+    } catch (e) { offline = e.status === 0; }
     render();
   });
 })();

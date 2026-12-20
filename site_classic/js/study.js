@@ -159,7 +159,19 @@
     const signed = h('p', { class: 'signed' });
     const actions = h('div', { class: 'actions' });
 
-    const markDirty = () => { state.dirty = true; error.textContent = ''; paint(); };
+    const DRAFT_KEY = `iris-draft-${study.id}`;
+    const keepDraft = () => { try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ verdicts: state.verdicts,
+      conclusion: conclusion.value, recommendation: recommendation.value })); } catch (e) { /* storage off */ } };
+    const dropDraft = () => { try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* storage off */ } };
+    let restored = null;
+    try { restored = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null'); } catch (e) { restored = null; }
+    if (restored && !state.locked) {
+      state.verdicts = { ...(restored.verdicts || {}) };
+      conclusion.value = restored.conclusion || '';
+      recommendation.value = restored.recommendation || '';
+      state.dirty = true;
+    }
+    const markDirty = () => { state.dirty = true; error.textContent = ''; keepDraft(); paint(); };
     conclusion.addEventListener('input', markDirty);
     recommendation.addEventListener('input', markDirty);
 
@@ -197,6 +209,7 @@
         await api(`/api/studies/${encodeURIComponent(study.id)}/review`, { method: 'POST', body: {
           verdicts: state.verdicts, conclusion: conclusion.value, recommendation: recommendation.value, final } });
         state.dirty = false;
+        dropDraft();
         Iris.toast(final ? 'Заключение подписано' : 'Черновик сохранён');
         Iris.refresh();
       } catch (e) {
@@ -213,17 +226,30 @@
       try {
         await api(`/api/studies/${encodeURIComponent(study.id)}`, { method: 'DELETE' });
         state.dirty = false;
+        dropDraft();
         Iris.toast('Исследование удалено');
         Iris.go(studyHref, { replace: true });
       } catch (e) { Iris.toast(e.message); }
     }
 
-    Iris.beforeLeave(async () => !state.dirty || Iris.confirmDialog('Есть несохранённые изменения. Уйти без сохранения?',
-      { ok: 'Уйти', cancel: 'Остаться', danger: true }));
+    Iris.beforeLeave(async () => {
+      if (!state.dirty) return true;
+      const leave = await Iris.confirmDialog('Есть несохранённые изменения. Уйти без сохранения?', { ok: 'Уйти', cancel: 'Остаться', danger: true });
+      if (leave) dropDraft();
+      return leave;
+    });
+    const summary = study.result.summary || {};
+    const quality = Object.values(study.result.quality || {})[0] || {};
+    const forced = /ненадёжен/i.test(summary.title || '') || (quality.warnings || []).some(w => /вручную/.test(w));
+    const caution = forced
+      ? 'Модель не уверена, что это снимок глазного дна: анализ запущен вручную. Не опирайтесь на эти оценки, пока не проверите снимок сами.'
+      : summary.level === 'unclear' ? 'Модель не нашла признаков, но и норму не подтвердила. Посмотрите снимок сами, прежде чем подписывать.' : '';
     unloadReview = () => node.isConnected && state.dirty;
 
     slot.replaceChildren(h('div', { class: 'review' },
       h('h2', {}, 'Заключение врача'),
+      caution ? h('p', { class: 'notice' }, caution) : null,
+      restored && !state.locked ? h('p', { class: 'notice' }, 'Восстановлен несохранённый текст. Сохраните черновик или подпишите.') : null,
       h('div', { class: 'field' }, h('label', { for: 'rv-conclusion' }, 'Заключение'), conclusion),
       h('div', { class: 'field' }, h('label', { for: 'rv-recommendation' }, 'Рекомендация'), recommendation),
       signed, error, actions, hint,

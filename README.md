@@ -24,11 +24,16 @@ Referable diabetic retinopathy, diabetic retinopathy, glaucoma, age-related macu
 | Folder | What it is |
 |---|---|
 | `iris/` | FastAPI server: API, accounts, patients, reports |
-| `site_classic/` | Web interface (Russian) |
+| `site_classic/` | Doctor workstation: patients, new analysis, review and signing (Russian; plain HTML/CSS/JS, no build step) |
+| `website/` | Public landing page (single static `index.html`) |
 | `app_v7/` | Lightweight local app for the v7 model |
-| `tools/` | Helper scripts |
+| `tools/` | Helper scripts; `tools/mock_server.py` is a stand-in API with sample data for working on the interface without the model |
+| `tests/ui/` | Browser tests for the interface (`node --test "tests/ui/*.test.js"`, needs Node 22 and Playwright) |
 
 Split CSVs and SHA-256 manifests describe the datasets, so they can be downloaded again and verified. The images themselves are not stored here.
+
+## Updating the interface on the PC
+Put `site_classic/` next to `tools/install/Install-Iris.bat` and `install-iris.ps1` (zip them together) and double-click `Install-Iris.bat` on the PC. It keeps the old interface as `site_classic_backup_<date>`, installs the new one, adds an "Iris" desktop shortcut and starts Iris. `iris_data` is not touched.
 
 ## Running locally (Windows)
 1. Install Python 3.12 and create the environment:

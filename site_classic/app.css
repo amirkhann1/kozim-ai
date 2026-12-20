@@ -234,3 +234,9 @@ tr.no-hover:hover { background: none; }
 .signed { color: var(--accent); font-weight: 600; }
 .review-danger { padding-top: 6px; border-top: 1px solid var(--line); }
 .link-danger { min-height: 36px; padding: 0; border: 0; background: none; color: var(--alert); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* ---------- settings ---------- */
+.settings-stack { display: grid; gap: 20px; max-width: 860px; }
+.settings-body { display: grid; gap: 14px; }
+.form-ok { color: var(--accent); font-size: 14px; }
+.form-ok:empty { display: none; }

@@ -93,7 +93,7 @@ As in the mockup:
 
 ### Settings (`/settings`)
 
-Doctor name, clinic, specialty (`/api/profile` and `/api/settings`), change password, delete account (with typing the e-mail to confirm, as the server requires). On first sign-in the interface sends `cabinet_mode: doctor` if the account is not in doctor mode yet.
+Doctor name, clinic, specialty (`/api/profile` and `/api/settings`), change password, delete account (e-mail, password and the word УДАЛИТЬ, as the server requires). Saving the profile sends the account's other profile fields back unchanged, because the server overwrites any it does not receive. On first sign-in the interface sends `cabinet_mode: doctor` if the account is not in doctor mode yet.
 
 ### Look
 

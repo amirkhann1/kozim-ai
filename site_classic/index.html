@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f2f4f0" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111918" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <title>Iris</title>
+  <title>Iris — история зрения в одном месте</title>
   <meta name="color-scheme" content="light dark">
   <script>
     (function () {
@@ -16,9 +16,27 @@
     })();
   </script>
   <link rel="stylesheet" href="/design.css">
+  <link rel="stylesheet" href="/doctor.css">
+  <style>
+    .kz-verdict{display:flex;gap:16px;margin-top:14px;padding:20px 22px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--surface)}
+    .kz-verdict-icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-weight:800;font-size:20px;color:#fff;background:var(--accent)}
+    .kz-verdict h3{margin:2px 0 8px;font-size:22px;line-height:1.25}
+    .kz-verdict p{margin:0;color:var(--ink-soft);line-height:1.55}
+    .kz-verdict .kz-verdict-kicker{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
+    .kz-verdict .kz-verdict-q{margin-top:8px;font-size:14px}
+    .kz-verdict-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+    .kz-verdict-tags span{padding:4px 10px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line)}
+    .kz-verdict.is-ok{background:var(--accent-soft);border-color:transparent}
+    .kz-verdict.is-attention{background:var(--warn-bg);border-color:var(--warn-line)}
+    .kz-verdict.is-attention .kz-verdict-icon{background:var(--warn)}
+    .kz-verdict.is-urgent{background:var(--danger-bg);border-color:var(--danger-line)}
+    .kz-verdict.is-urgent .kz-verdict-icon{background:var(--danger)}
+    .kz-verdict.is-unclear .kz-verdict-icon{background:var(--muted)}
+  </style>
   <script src="/design.js" defer></script>
 </head>
 <body>
+  <div class="ambient-layer" aria-hidden="true"><span class="ambient-orb one"></span><span class="ambient-orb two"></span><span class="ambient-orb three"></span></div>
   <div class="app">
   <aside class="sidebar" aria-label="Боковая панель">
     <a class="brand" href="/" data-route><span class="mark"></span><span class="brand-text">Iris</span></a>
@@ -49,60 +67,110 @@
       <a id="nav-analysis" class="btn btn-primary topbar-cta" href="/analysis" data-route><i class="ic" data-icon="plus" aria-hidden="true"></i><span>Новый анализ</span></a>
     </div>
   </header>
-  <div id="connection-banner" class="connection-banner" role="alert"><div><strong>Нет связи с локальным сервером</strong><span>Запустите Iris и откройте <a href="http://127.0.0.1:8765/">127.0.0.1:8765</a>.</span></div><button id="retry-connection" class="btn" type="button">Повторить</button></div>
+  <div id="connection-banner" class="connection-banner" role="alert"><div><strong>Нет связи с локальным сервером</strong><span>Запустите Iris и откройте <a href="http://127.0.0.1:8780/">127.0.0.1:8780</a>.</span></div><button id="retry-connection" class="btn" type="button">Повторить</button></div>
 
   <main id="top">
     <div class="page ka-home" data-page="/">
       <section class="hero">
         <div class="shell hero-grid">
           <div class="hero-copy">
-            <h1>Анализ снимков глаза с объяснением для врача</h1>
-            <p>Загрузите снимок глазного дна, ОКТ или другое исследование. Iris покажет оценку каждой модели, её порог и карту участков, на которые модель опиралась. Результат сохраняется в истории пациента.</p>
+            <p class="ka-label"><span></span> НОВЫЙ ВЗГЛЯД НА ЗДОРОВЬЕ ГЛАЗ</p>
+            <h1>Ваше зрение.<br><em>В фокусе.</em></h1>
+            <p>От первого снимка до понятной истории.<br>AI-анализ офтальмологических исследований<br class="desktop-break"> в одном пространстве.</p>
             <div class="hero-actions">
-              <a class="btn btn-primary btn-large" href="/analysis" data-route>Новый анализ</a>
-              <a class="ka-text-link" href="/problem" data-route>О проекте и данных</a>
+              <a class="btn btn-primary btn-large" href="/analysis" data-route>Начать анализ <i class="ic" data-icon="arrow-up-right" aria-hidden="true"></i></a>
+              <a class="ka-text-link" href="#product-demo">Познакомиться с продуктом <i class="ic" data-icon="arrow-down" aria-hidden="true"></i></a>
             </div>
+            <p class="ka-hero-note">Исследовательский AI · результат для обсуждения с врачом</p>
           </div>
-          <div class="ka-optics" aria-hidden="true">
-            <div class="ka-lens"><div class="ka-iris"></div><div class="ka-pupil"></div><div class="ka-lens-glint"></div></div>
+          <div class="ka-optics" role="img" aria-label="Художественная визуализация оптической линзы. Не медицинский снимок.">
+            <div class="ka-optics-grid"></div>
+            <div class="ka-orbit ka-orbit-one"><i class="ka-orbit-dot"></i></div><div class="ka-orbit ka-orbit-two"><i class="ka-orbit-dot"></i></div>
+            <div class="ka-lens"><div class="ka-iris"></div><div class="ka-pupil"></div><div class="ka-lens-sweep"></div><div class="ka-lens-scanline"></div><div class="ka-lens-glint"></div></div>
+            <div class="ka-reticle"><i></i><i></i><i></i><i></i></div>
+            <span class="ka-float-chip ka-chip-a"><i class="ic" data-icon="retina" aria-hidden="true"></i> Глазное дно</span>
+            <span class="ka-float-chip ka-chip-b"><i class="ic" data-icon="oct" aria-hidden="true"></i> Карта внимания</span>
+            <span class="ka-float-chip ka-chip-c"><i class="ic" data-icon="grid" aria-hidden="true"></i> История</span>
+            <div class="ka-optics-label"><span class="ka-signal"></span> ВНИМАНИЕ К КАЖДОЙ ДЕТАЛИ</div>
+            <div class="ka-glass-note"><span class="ka-note-icon"><span class="ka-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span></span><div><strong>Больше ясности</strong><small>Снимок → оценка → история</small></div></div>
+            <span class="ka-optics-caption">OPTICAL PERSPECTIVE / IRIS</span>
           </div>
         </div>
-        <div class="shell ka-hero-bottom"><span><span id="ka-stat-models">14</span> моделей · <span id="ka-stat-types">7</span> типов исследований · 15 519 снимков в корпусе</span><span>Исследовательский прототип, не медицинское изделие</span></div>
+        <div class="shell ka-hero-bottom"><span>Технологии с фокусом на человеке</span><span>01 — АНАЛИЗ &nbsp; 02 — ПОНИМАНИЕ &nbsp; 03 — ИСТОРИЯ</span></div>
+      </section>
+      <section class="ka-capabilities shell" aria-label="Возможности продукта">
+        <div><span class="ka-feature-icon"><i class="ic" data-icon="retina" aria-hidden="true"></i></span><span>Профильный анализ<strong>Для разных типов исследований</strong></span></div>
+        <div><span class="ka-feature-icon"><i class="ic" data-icon="report" aria-hidden="true"></i></span><span>Понятный отчёт<strong>Оценки с объяснениями</strong></span></div>
+        <div><span class="ka-feature-icon"><i class="ic" data-icon="history" aria-hidden="true"></i></span><span>История наблюдений<strong>Снимки и даты в одном кабинете</strong></span></div>
         <span id="hero-model-count" hidden></span>
       </section>
-      <section class="section shell ka-how">
-        <h2>Как проходит анализ</h2>
-        <ol class="ka-steps">
-          <li><b>Выберите тип исследования и загрузите файл</b><span>Глазное дно (цветное, монохромное, UWF), ОКТ сетчатки и переднего отрезка, щелевая лампа, топография роговицы. Перед анализом Iris проверяет качество снимка.</span></li>
-          <li><b>Посмотрите оценки</b><span>Для каждой модели показаны оценка, порог срабатывания и пояснение. Карта Grad-CAM показывает, какие участки снимка сильнее всего повлияли на оценку.</span></li>
-          <li><b>Сохраните в кабинете</b><span>Исследование сохраняется с датой и стороной глаза. Повторные снимки того же глаза можно сравнить во времени.</span></li>
-        </ol>
+      <section class="shell ka-numbers" aria-label="Iris в цифрах" data-stagger>
+        <article class="ka-number"><div class="ka-number-viz"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="kv-track" cx="32" cy="32" r="26"/><circle class="kv-ring" cx="32" cy="32" r="26" pathLength="100"/></svg><span>AI</span></div><strong><span id="ka-stat-models" data-count="8">8</span></strong><p>заболеваний сетчатки оценивает модель v7</p></article>
+        <article class="ka-number"><div class="ka-number-viz ka-number-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><strong><span id="ka-stat-types" data-count="2">2</span></strong><p>типа снимков: цветное и монохромное глазное дно</p></article>
+        <article class="ka-number"><div class="ka-number-viz ka-number-bars" aria-hidden="true"><i style="--h:42%"></i><i style="--h:64%"></i><i style="--h:52%"></i><i style="--h:80%"></i><i style="--h:100%"></i></div><strong><span data-count="21277">21 277</span></strong><p>снимков глазного дна в корпусе модели v7</p></article>
+        <article class="ka-number"><div class="ka-number-viz ka-number-orbit" aria-hidden="true"><i></i><i></i><i></i></div><strong><span data-count="1">1</span> <small>сек</small></strong><p>примерно столько занимает анализ снимка на видеокарте</p></article>
       </section>
-      <section class="section shell ar-home">
-        <div class="ka-section-heading"><h2>Статьи о здоровье глаз</h2><a class="ka-text-link ar-all" href="/articles" data-route>Все статьи <i class="ic" data-icon="arrow-right" aria-hidden="true"></i></a></div>
+      <section class="section ka-intro shell" data-reveal>
+        <div><p class="eyebrow">ЦЕЛЬНАЯ КАРТИНА</p><h2>Каждый снимок важен.<br><span>Вместе — ещё важнее.</span></h2></div>
+        <p>Исследования остаются в папках, результаты — в разных документах. Iris собирает анализ и историю в одном месте, чтобы к ним было легко вернуться.</p>
+      </section>
+      <section class="shell ka-bento">
+        <article class="ka-bento-main" data-reveal><span class="ka-pill">ОДНО ПРОСТРАНСТВО</span><h3>Сложные данные.<br>Простой следующий шаг.</h3><p>Загрузите исследование, изучите оценки модели и сохраните результат в личной истории.</p><a href="/analysis" data-route class="ka-inline-link">Перейти к анализу <i class="ic" data-icon="arrow-up-right" aria-hidden="true"></i></a><div class="ka-mini-stack" aria-hidden="true"><div><i class="ic" data-icon="retina" aria-hidden="true"></i> Снимок <b>01</b></div><div><i class="ic" data-icon="report" aria-hidden="true"></i> Объяснение <b>02</b></div><div><i class="ic" data-icon="history" aria-hidden="true"></i> История <b>03</b></div></div></article>
+        <article class="ka-bento-card" data-reveal><span class="ka-card-index">01 / ПОНИМАНИЕ</span><h3>Оценка с контекстом.</h3><p>Что означает результат, как работает порог и почему решение остаётся за специалистом.</p><div class="ka-scale" aria-hidden="true"><span></span><i></i></div><small>Процент модели ≠ вероятность диагноза</small></article>
+        <article class="ka-bento-card ka-history-card" data-reveal><span class="ka-card-index">02 / НАБЛЮДЕНИЕ</span><h3>Ваша история.<br>Всегда под рукой.</h3><p>Исследования, даты и отчёты в личном кабинете.</p><a href="/cabinet" data-route class="ka-inline-link">Открыть кабинет <i class="ic" data-icon="arrow-up-right" aria-hidden="true"></i></a><svg class="ka-bento-spark" viewBox="0 0 240 70" aria-hidden="true"><defs><linearGradient id="kaSparkFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="ka-spark-area" d="M4 52 C30 48 44 30 70 34 S112 50 138 38 S186 14 236 18 L236 70 L4 70 Z" fill="url(#kaSparkFill)"/><path class="ka-spark-line" d="M4 52 C30 48 44 30 70 34 S112 50 138 38 S186 14 236 18" pathLength="100"/><circle cx="70" cy="34" r="3.5"/><circle cx="138" cy="38" r="3.5"/><circle cx="236" cy="18" r="4.5"/></svg></article>
+      </section>
+      <section id="product-demo" class="section shell ka-demo-section" data-reveal>
+        <div class="ka-section-heading"><div><p class="eyebrow">ПОЗНАКОМЬТЕСЬ С ПРОДУКТОМ</p><h2>Понятно с первого шага.</h2></div><p>Нажмите на этап, чтобы увидеть,<br>как устроен путь исследования.</p></div>
+        <div class="ka-demo">
+          <div class="ka-demo-controls" aria-label="Этапы работы">
+            <button type="button" data-demo="upload" aria-pressed="true"><b>01</b><span><strong>Загрузите снимок</strong><small>Выберите тип исследования</small></span><i class="ic" data-icon="chevron-right" aria-hidden="true"></i></button>
+            <button type="button" data-demo="report" aria-pressed="false"><b>02</b><span><strong>Изучите результат</strong><small>Оценки и понятные объяснения</small></span><i class="ic" data-icon="chevron-right" aria-hidden="true"></i></button>
+            <button type="button" data-demo="history" aria-pressed="false"><b>03</b><span><strong>Сохраните историю</strong><small>Возвращайтесь к исследованиям</small></span><i class="ic" data-icon="chevron-right" aria-hidden="true"></i></button>
+            <p>Обзор интерфейса без регистрации.<br>Здесь не выполняется медицинский анализ.</p>
+          </div>
+          <div class="ka-demo-screen" aria-live="polite">
+            <div class="ka-screen-top"><span><i></i><i></i><i></i></span><small>IRIS / ОБЗОР ПРОДУКТА</small><i class="ic" data-icon="arrow-up-right" aria-hidden="true"></i></div>
+            <div id="ka-demo-content"></div>
+          </div>
+        </div>
+      </section>
+      <section class="section shell ar-home" data-reveal>
+        <div class="ka-section-heading"><div><p class="eyebrow">ЗНАТЬ, ЧТОБЫ ВОВРЕМЯ ЗАМЕТИТЬ</p><h2>Статьи о здоровье глаз.</h2></div><a class="ka-text-link ar-all" href="/articles" data-route>Все статьи <i class="ic" data-icon="arrow-right" aria-hidden="true"></i></a></div>
         <div id="ar-home-list" class="ar-grid"></div>
       </section>
-      <section class="section shell ka-faq"><div><h2>Частые вопросы</h2></div><div>
-        <details><summary>Какие исследования можно загрузить?</summary><p>Цветное и монохромное глазное дно, UWF, ОКТ сетчатки и переднего отрезка, щелевую лампу и топографию роговицы. Набор оценок зависит от типа исследования.</p></details>
-        <details><summary>Что означает процент в результате?</summary><p>Это оценка модели для конкретного снимка. Она сравнивается с порогом модуля и не равна вероятности заболевания у человека.</p></details>
-        <details><summary>Можно ли сравнивать снимки с разных приборов?</summary><p>С осторожностью. Оценка зависит от прибора, протокола съёмки и версии модели, поэтому для наблюдения в динамике лучше снимать в одинаковых условиях и ту же сторону глаза.</p></details>
-        <details><summary>Где сохраняются мои исследования?</summary><p>Режим хранения указан в настройках кабинета. В локальном режиме данные хранятся на компьютере, где запущен Iris.</p></details>
-        <details><summary>Заменяет ли Iris офтальмолога?</summary><p>Нет. Iris — исследовательский прототип. Результат нужно обсудить со специалистом, он не заменяет осмотр.</p></details>
+      <section class="ka-trust">
+        <div class="shell ka-trust-grid" data-reveal><div><p class="eyebrow">ОТКРЫТО О ТЕХНОЛОГИИ</p><h2>Доверие начинается<br>с прозрачности.</h2><a class="ka-text-link" href="/problem" data-route>О проекте и данных <i class="ic" data-icon="arrow-up-right" aria-hidden="true"></i></a></div><div class="ka-trust-list"><article><span>01</span><div><h3>Профильные модели</h3><p>Тип исследования определяет, какие оценки доступны для снимка.</p></div></article><article><span>02</span><div><h3>Результаты с объяснением</h3><p>Оценка и порог показываются вместе. AI помогает исследовать снимок, но не ставит диагноз.</p></div></article><article><span>03</span><div><h3>Честная динамика</h3><p>При сравнении важны сторона глаза, протокол и версия модели.</p></div></article></div></div>
+      </section>
+      <section class="section shell ka-clinic" data-reveal>
+        <div><p class="eyebrow">ДЛЯ КЛИНИК И КОМАНД</p><h2>Сколько времени<br>занимает ваш процесс?</h2><p>Оцените сценарий изменения рабочего времени. Значения можно настроить под вашу практику.</p><small>Сценарный расчёт, а не измеренная эффективность Iris.</small></div>
+        <form class="ka-calculator" id="ka-roi-form">
+          <label for="ka-volume">Исследований в день <output id="ka-volume-value">20</output></label><input id="ka-volume" type="range" min="1" max="200" value="20">
+          <div class="ka-calc-inputs"><label>Минут до внедрения<input id="ka-before" type="number" min="0" max="120" step="0.5" value="5" required></label><label>Минут в сценарии<input id="ka-after" type="number" min="0" max="120" step="0.5" value="3" required></label></div>
+          <div class="ka-calc-result"><output id="ka-roi-output">14,7 ч</output><span id="ka-roi-caption">высвобождается за 22 рабочих дня</span></div>
+          <div class="ka-calc-chart" aria-hidden="true"><div class="ka-calc-bar"><span>До внедрения</span><div><i id="ka-bar-before"></i></div><b id="ka-bar-before-copy">—</b></div><div class="ka-calc-bar is-after"><span>В сценарии</span><div><i id="ka-bar-after"></i></div><b id="ka-bar-after-copy">—</b></div><small>Часов работы за 22 рабочих дня</small></div>
+        </form>
+      </section>
+      <section class="section shell ka-faq" data-reveal><div><p class="eyebrow">ЕЩЁ НЕМНОГО ЯСНОСТИ</p><h2>Вопросы.<br>Ответы.</h2></div><div>
+        <details><summary>Какие исследования можно загрузить?</summary><p>Сейчас — цветные и монохромные снимки глазного дна (JPG, PNG, WEBP). UWF, ОКТ, щелевая лампа и топография роговицы — в разработке.</p></details>
+        <details><summary>Что означает процент в результате?</summary><p>Это оценка модели для снимка. Она сравнивается с порогом конкретного модуля и не является вероятностью заболевания у человека.</p></details>
+        <details><summary>Где сохраняются мои исследования?</summary><p>Режим хранения указан в настройках кабинета. В текущем локальном режиме данные сохраняются только на этом компьютере, где запущен Iris.</p></details>
+        <details><summary>Заменяет ли Iris офтальмолога?</summary><p>Нет. Iris — исследовательский прототип. Результат предназначен для обсуждения со специалистом и не заменяет осмотр.</p></details>
       </div></section>
+      <section class="shell ka-final-cta" data-reveal><div><p class="eyebrow">НАЧНИТЕ С ОДНОГО СНИМКА</p><h2>Больше ясности.<br>Больше внимания к себе.</h2></div><a href="/analysis" data-route class="btn btn-primary btn-large">Перейти к анализу <i class="ic" data-icon="arrow-up-right" aria-hidden="true"></i></a></section>
     </div>
 
     <div class="page" data-page="/problem">
-      <section class="subhero"><div class="shell subhero-grid"><div><h1>О проекте</h1></div><div class="subhero-copy">Iris — исследовательский проект: модели для разных типов офтальмологических снимков, отчёт с объяснением каждой оценки и кабинет с историей исследований.</div></div></section>
-      <section class="section"><div class="shell"><div class="section-head"><h2>Зачем он нужен</h2></div><div class="facts-grid"><article class="fact-panel"><h3>Почему это актуально</h3><p>Офтальмология использует разные типы изображений, и каждый из них отвечает на свой клинический вопрос. Без единой истории повторные исследования трудно сопоставлять.</p><div class="fact-list"><div class="fact-row"><b aria-hidden="true">•</b><span>Изменения могут начаться до выраженных жалоб.</span></div><div class="fact-row"><b aria-hidden="true">•</b><span>Результаты хранятся в разных клиниках, телефонах и форматах.</span></div><div class="fact-row"><b aria-hidden="true">•</b><span>Процент модели без объяснения не помогает принять следующий шаг.</span></div></div></article><article class="fact-panel dark"><h3>Что меняет Iris</h3><p>Снимки загружаются в одном месте, каждый тип исследования проверяет своя модель, а результат сохраняется в кабинете пациента.</p><div class="fact-list"><div class="fact-row"><b>✓</b><span>Не смешивает несовместимые типы исследований.</span></div><div class="fact-row"><b>✓</b><span>Сравнивает именно оценку модели при одинаковом протоколе.</span></div><div class="fact-row"><b>✓</b><span>Сохраняет снимки и даты в личной базе пациента.</span></div></div></article></div></div></section>
-      <section class="section how"><div class="shell"><div class="section-head"><h2>Данные</h2><p>Сколько снимков сейчас используется локально и сколько источников отслеживается в каталоге.</p></div><div class="data-stats"><div class="data-stat"><strong data-count="15519">15 519</strong><span>файлов изображений в текущем локальном корпусе</span></div><div class="data-stat"><strong data-count="18042">18 042</strong><span>обучающих примеров по всем диагностическим задачам</span></div><div class="data-stat"><strong id="fact-model-count" data-count="14">14</strong><span>профильных моделей в едином анализаторе</span></div><div class="data-stat"><strong data-count="26">26</strong><span>источников отслеживаются в каталоге данных</span></div></div><div class="kz-chart-grid">
-          <article class="kz-chart-card"><div class="kz-chart-head"><div><h3>Состав корпуса по модальностям</h3><p>Допустимые единицы данных для разработки</p></div><span class="kz-chip">8 модальностей</span></div><div id="corpus-chart" class="kz-hbars"></div><p class="kz-chart-note">По отчёту покрытия модальностей от 3 августа 2026 г. С тех пор корпус глазного дна расширялся, поэтому сумма меньше текущих 15 519 файлов.</p></article>
+      <section class="subhero"><div class="shell subhero-grid"><div><p class="eyebrow">Почему Iris</p><h1>Исследований больше.<br>Ясности — тоже должно быть.</h1></div><div class="subhero-copy">Мы собираем снимки, оценки моделей и историю в одном пространстве. Чтобы исследования было проще понимать, находить и обсуждать со специалистом.</div></div></section>
+      <section class="section"><div class="shell"><div class="section-head"><p class="eyebrow">Суть проблемы</p><h2>Три разрыва между исследованием и действием.</h2><p>Мы не заменяем врача — мы делаем путь от снимка к осмысленному наблюдению короче и понятнее.</p></div><div class="facts-grid"><article class="fact-panel"><h3>Почему это актуально</h3><p>Офтальмология использует разные типы изображений, и каждый из них отвечает на свой клинический вопрос. Без единой истории повторные исследования трудно сопоставлять.</p><div class="fact-list"><div class="fact-row"><b>01</b><span>Изменения могут начаться до выраженных жалоб.</span></div><div class="fact-row"><b>02</b><span>Результаты хранятся в разных клиниках, телефонах и форматах.</span></div><div class="fact-row"><b>03</b><span>Процент модели без объяснения не помогает принять следующий шаг.</span></div></div></article><article class="fact-panel dark"><h3>Что меняет Iris</h3><p>Один вход для снимков, профильная маршрутизация по модальности, подробный отчёт и кабинет пациента с историей.</p><div class="fact-list"><div class="fact-row"><b>✓</b><span>Не смешивает несовместимые типы исследований.</span></div><div class="fact-row"><b>✓</b><span>Сравнивает именно оценку модели при одинаковом протоколе.</span></div><div class="fact-row"><b>✓</b><span>Сохраняет снимки и даты в личной базе пациента.</span></div></div></article></div></div></section>
+      <section class="section how"><div class="shell"><div class="section-head"><p class="eyebrow">Обширность базы данных</p><h2>Текущий исследовательский корпус Iris.</h2><p>Цифры разделяют реально используемые локальные файлы и более широкий каталог источников для дальнейшего развития.</p></div><div class="data-stats" data-stagger><div class="data-stat"><strong data-count="21277">21 277</strong><span>снимков глазного дна в корпусе модели v7</span></div><div class="data-stat"><strong data-count="11">11</strong><span>открытых датасетов: 10 для обучения и JSIEC для внешней проверки</span></div><div class="data-stat"><strong id="fact-model-count" data-count="8">8</strong><span>заболеваний сетчатки в одной модели v7</span></div><div class="data-stat"><strong data-count="26">26</strong><span>источников отслеживаются в каталоге данных</span></div></div><div class="kz-chart-grid" data-reveal>
+          <article class="kz-chart-card"><div class="kz-chart-head"><div><h3>Состав корпуса по модальностям</h3><p>Допустимые единицы данных для разработки</p></div><span class="kz-chip">8 модальностей</span></div><div id="corpus-chart" class="kz-hbars"></div><p class="kz-chart-note">По отчёту покрытия модальностей от 3 августа 2026 г. С тех пор корпус глазного дна расширялся, поэтому сумма меньше текущих 21 277 снимков.</p></article>
           <article class="kz-chart-card"><div class="kz-chart-head"><div><h3>Покрытие модальностей</h3><p>16 типов офтальмологических данных в плане</p></div></div><div id="coverage-donut" class="kz-donut-wrap"></div><p class="kz-chart-note">Наличие данных не означает клиническую валидность: для каждой модальности нужна независимая проверка.</p></article>
         </div>
-        <div class="facts-grid"><article class="fact-panel"><h3>Что уже покрыто</h3><p>Цветное глазное дно, UWF, ОКТ сетчатки, ОКТ переднего отрезка, щелевая лампа и топография роговицы. Для каждой модальности запускается только совместимая модель.</p></article><article class="fact-panel"><h3>Как контролируются данные</h3><p>Учитываются первичный источник, лицензия, контрольные суммы, дубликаты и разделение пациентов между обучением и проверкой. Сомнительные наборы изолируются и не входят в коммерческий контур.</p></article></div><div class="data-note" style="margin-top:18px"><b>Ограничение:</b> большой объём данных не равен клинической точности. Перед медицинским применением нужны независимая локальная проверка, проспективное исследование и оценка врачами.</div><div class="page-cta"><a class="btn btn-primary btn-large" href="/analysis" data-route>Перейти к анализу</a><a class="btn btn-ghost btn-large" href="/" data-route>На главную</a></div></div></section>
+        <div class="facts-grid"><article class="fact-panel"><h3>Что уже покрыто</h3><p>Цветное и монохромное глазное дно: диабетическая ретинопатия (включая требующую направления), глаукома, ВМД, друзы, патологическая миопия, окклюзия вен и ретинит. UWF, ОКТ, щелевая лампа и топография — в разработке.</p></article><article class="fact-panel"><h3>Как контролируются данные</h3><p>Учитываются первичный источник, лицензия, контрольные суммы, дубликаты и разделение пациентов между обучением и проверкой. Сомнительные наборы изолируются и не входят в коммерческий контур.</p></article></div><div class="data-note" style="margin-top:18px"><b>Ограничение:</b> большой объём данных не равен клинической точности. Перед медицинским применением нужны независимая локальная проверка, проспективное исследование и оценка врачами.</div><div class="page-cta"><a class="btn btn-primary btn-large" href="/analysis" data-route>Перейти к анализу</a><a class="btn btn-ghost btn-large" href="/" data-route>На главную</a></div></div></section>
     </div>
 
     <div class="page" data-page="/articles">
-      <section class="az-hero"><div class="shell az-hero-inner"><div><h1>Статьи</h1><p class="az-hero-copy">Коротко и понятно о заболеваниях, которые часто начинаются незаметно. Узнайте признаки, факторы риска и когда нужно срочно к врачу.</p></div></div></section>
+      <section class="az-hero"><div class="shell az-hero-inner"><div><p class="eyebrow">Здоровье глаз</p><h1>Статьи</h1><p class="az-hero-copy">Коротко и понятно о заболеваниях, которые часто начинаются незаметно. Узнайте признаки, факторы риска и когда нужно срочно к врачу.</p></div></div></section>
       <section class="section shell ar-page">
         <div id="ar-filters" class="ar-filters" role="tablist" aria-label="Темы статей"></div>
         <div id="ar-list" class="ar-grid ar-grid-full"></div>
@@ -114,12 +182,13 @@
       <section class="az-hero">
         <div class="wide-shell az-hero-inner">
           <div>
+            <p class="eyebrow">Новое исследование</p>
             <h1>Анализ снимка</h1>
             <p class="az-hero-copy">Заполните данные, выберите тип исследования и загрузите файл. Отчёт с объяснениями сохранится в вашей истории.</p>
           </div>
           <div class="az-hero-meta">
-            <span id="analysis-model-count" class="analysis-badge">● 14 моделей готовы</span>
-            <span class="az-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Около 10 секунд</span>
+            <span id="analysis-model-count" class="analysis-badge">● Модель v7</span>
+            <span class="az-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Около секунды</span>
           </div>
         </div>
       </section>
@@ -197,7 +266,7 @@
     </div>
 
     <div class="page page-wide" data-page="/cabinet">
-      <section class="az-hero az-hero-cabinet"><div class="wide-shell az-hero-inner"><div><h1>Ваша история зрения</h1><p class="az-hero-copy">Исследования, результаты и профиль пациента.</p></div><div class="az-hero-meta"><span class="az-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Данные видны только вам</span></div></div></section>
+      <section class="az-hero az-hero-cabinet"><div class="wide-shell az-hero-inner"><div><p class="eyebrow">Личное пространство</p><h1>Ваша история зрения</h1><p class="az-hero-copy">Исследования, результаты и профиль пациента. Всё важное — рядом.</p></div><div class="az-hero-meta"><span class="az-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Данные видны только вам</span></div></div></section>
       <section class="az-section"><div class="wide-shell">
         <div id="cabinet-auth-gate" class="gate"><div><h3>Войдите в кабинет пациента</h3><p>Данные профиля и история исследований доступны только владельцу аккаунта.</p></div><button class="btn btn-primary btn-large" data-open-auth="login">Войти</button></div>
         <div id="cabinet-workspace" class="workspace cabinet-workspace hidden">
@@ -205,6 +274,7 @@
             <aside class="cabinet-sidebar">
               <span class="sidebar-label">Личный кабинет</span><i class="cabinet-indicator" aria-hidden="true"></i>
               <button class="cabinet-tab active" data-cabinet-tab="overview"><span class="tab-icon"><i class="ic" data-icon="home" aria-hidden="true"></i></span>Обзор</button>
+              <button class="cabinet-tab doctor-only" data-cabinet-tab="patients"><span class="tab-icon"><i class="ic" data-icon="user" aria-hidden="true"></i></span>Пациенты</button>
               <button class="cabinet-tab" data-cabinet-tab="history"><span class="tab-icon"><i class="ic" data-icon="folder" aria-hidden="true"></i></span>Исследования</button>
               <button class="cabinet-tab" data-cabinet-tab="trends"><span class="tab-icon"><i class="ic" data-icon="trend" aria-hidden="true"></i></span>Динамика</button>
               <button class="cabinet-tab" data-cabinet-tab="profile"><span class="tab-icon"><i class="ic" data-icon="user" aria-hidden="true"></i></span>Данные пациента</button>
@@ -219,6 +289,7 @@
                 <div class="overview-charts"><div class="portal-card kz-latest-card"><div class="portal-card-head"><div><h3>Последнее исследование</h3><p class="kz-card-sub">Главная оценка модели</p></div></div><div id="overview-latest" class="kz-latest"></div></div><div class="portal-card"><div class="portal-card-head"><div><h3>Активность</h3><p class="kz-card-sub">Исследования за последние 6 месяцев</p></div></div><div id="overview-activity" class="kz-columns"></div></div><div class="portal-card"><div class="portal-card-head"><div><h3>Типы исследований</h3><p class="kz-card-sub">Доля в вашей истории</p></div></div><div id="overview-types-chart" class="kz-donut-wrap compact"></div></div></div>
                 <div class="overview-grid"><div class="portal-card"><div class="portal-card-head"><h3>Последние исследования</h3><button type="button" data-cabinet-open="history">Открыть все <i class="ic" data-icon="arrow-right" aria-hidden="true"></i></button></div><div id="overview-recent" class="recent-mini"><div class="empty">Исследований пока нет.</div></div></div><div class="portal-card"><div class="portal-card-head"><h3>Быстрые действия</h3></div><div class="quick-actions"><a class="quick-action" href="/analysis" data-route><i><i class="ic" data-icon="upload" aria-hidden="true"></i></i><span><strong>Загрузить снимок</strong><span>Начать новый AI-анализ</span></span><b><i class="ic" data-icon="chevron-right" aria-hidden="true"></i></b></a><button class="quick-action" type="button" data-cabinet-open="trends"><i><i class="ic" data-icon="trend" aria-hidden="true"></i></i><span><strong>Открыть динамику</strong><span>Сравнить повторные исследования</span></span><b><i class="ic" data-icon="chevron-right" aria-hidden="true"></i></b></button><button class="quick-action" type="button" data-cabinet-open="profile"><i><i class="ic" data-icon="user" aria-hidden="true"></i></i><span><strong>Профиль пациента</strong><span>Проверить личные данные</span></span><b><i class="ic" data-icon="chevron-right" aria-hidden="true"></i></b></button><button class="quick-action" type="button" data-cabinet-open="security"><i><i class="ic" data-icon="shield" aria-hidden="true"></i></i><span><strong>Безопасность</strong><span>Пароль и управление аккаунтом</span></span><b><i class="ic" data-icon="chevron-right" aria-hidden="true"></i></b></button></div></div></div>
               </section>
+              <section id="cabinet-patients" class="cabinet-panel"><div id="patients-root"></div></section>
               <section id="cabinet-history" class="cabinet-panel">
                 <div class="panel-heading"><div><span class="panel-kicker">Медицинская история</span><h2>Исследования</h2><p>Снимки, даты и подробные AI-отчёты по каждому исследованию.</p></div><a class="btn btn-primary" href="/analysis" data-route><i class="ic" data-icon="plus" aria-hidden="true"></i> Добавить снимок</a></div>
                 <div class="history-top"><div class="metric"><strong id="metric-studies">0</strong><span>исследований</span></div><div class="metric"><strong id="metric-patients">0</strong><span>кодов наблюдения</span></div><div class="metric"><strong id="metric-types">0</strong><span>типов снимков</span></div></div>
@@ -232,7 +303,7 @@
               </section>
               <section id="cabinet-profile" class="cabinet-panel">
                 <div class="panel-heading"><div><span class="panel-kicker">Персональная информация</span><h2>Данные пациента</h2><p>Данные владельца кабинета и карточка наблюдаемого пациента.</p></div></div>
-                <form id="profile-form" class="settings-stack"><div class="settings-card"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="user" aria-hidden="true"></i></span><div><h3>Владелец аккаунта</h3><p>Контактные данные для входа и управления кабинетом.</p></div></div><div class="profile-grid"><div class="field"><label for="profile-owner-name">Имя владельца аккаунта</label><input id="profile-owner-name" maxlength="80" required></div><div class="field"><label for="profile-email">Email аккаунта</label><input id="profile-email" class="readonly" readonly></div></div></div><div class="settings-card"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="id-card" aria-hidden="true"></i></span><div><h3>Карточка пациента</h3><p id="profile-storage-copy">ИИН относится к чувствительным персональным данным. В пилоте используйте только вымышленные данные.</p></div></div><div class="profile-grid"><div class="field full"><label for="profile-patient-name">ФИО пациента</label><input id="profile-patient-name" maxlength="120" placeholder="Не заполнено"></div><div class="field"><label for="profile-iin">ИИН</label><input id="profile-iin" inputmode="numeric" maxlength="12" placeholder="12 цифр"></div><div class="field"><label for="profile-birth-date">Дата рождения</label><input id="profile-birth-date" type="date"></div><div class="field"><label for="profile-phone">Телефон</label><input id="profile-phone" maxlength="25" placeholder="+7 ..."></div><div class="field"><label for="profile-city">Город</label><input id="profile-city" maxlength="80" placeholder="Алматы"></div></div><div class="form-submit"><button class="btn btn-primary" type="submit">Сохранить изменения</button></div></div><div id="profile-message" class="message"></div></form>
+                <form id="profile-form" class="settings-stack"><div class="settings-card"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="user" aria-hidden="true"></i></span><div><h3>Владелец аккаунта</h3><p>Контактные данные для входа и управления кабинетом.</p></div></div><div class="profile-grid"><div class="field"><label for="profile-owner-name">Имя владельца аккаунта</label><input id="profile-owner-name" maxlength="80" required></div><div class="field"><label for="profile-email">Email аккаунта</label><input id="profile-email" class="readonly" readonly></div></div></div><div class="settings-card doctor-only"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="report" aria-hidden="true"></i></span><div><h3>Врач</h3><p>Эти данные стоят в подписи заключения и в PDF-отчёте.</p></div></div><div class="profile-grid"><div class="field"><label for="profile-specialty">Специальность</label><input id="profile-specialty" maxlength="80" placeholder="Офтальмолог"></div><div class="field"><label for="profile-clinic">Клиника</label><input id="profile-clinic" maxlength="120" placeholder="Название клиники, город"></div></div><div class="form-submit"><button class="btn btn-primary" type="submit">Сохранить изменения</button></div></div><div class="settings-card patient-only"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="id-card" aria-hidden="true"></i></span><div><h3>Карточка пациента</h3><p id="profile-storage-copy">ИИН относится к чувствительным персональным данным. В пилоте используйте только вымышленные данные.</p></div></div><div class="profile-grid"><div class="field full"><label for="profile-patient-name">ФИО пациента</label><input id="profile-patient-name" maxlength="120" placeholder="Не заполнено"></div><div class="field"><label for="profile-iin">ИИН</label><input id="profile-iin" inputmode="numeric" maxlength="12" placeholder="12 цифр"></div><div class="field"><label for="profile-birth-date">Дата рождения</label><input id="profile-birth-date" type="date"></div><div class="field"><label for="profile-phone">Телефон</label><input id="profile-phone" maxlength="25" placeholder="+7 ..."></div><div class="field"><label for="profile-city">Город</label><input id="profile-city" maxlength="80" placeholder="Алматы"></div></div><div class="form-submit"><button class="btn btn-primary" type="submit">Сохранить изменения</button></div></div><div id="profile-message" class="message"></div></form>
               </section>
               <section id="cabinet-security" class="cabinet-panel">
                 <div class="panel-heading"><div><span class="panel-kicker">Контроль доступа</span><h2>Аккаунт и безопасность</h2><p>Пароль, активная сессия и управление данными аккаунта.</p></div></div>
@@ -242,7 +313,7 @@
               </section>
               <section id="cabinet-settings" class="cabinet-panel">
                 <div class="panel-heading"><div><span class="panel-kicker">Персонализация</span><h2>Настройки</h2><p>Интерфейс кабинета, исследовательские уведомления и хранение.</p></div></div>
-                <form id="settings-form" class="settings-stack"><div class="settings-card"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="sliders" aria-hidden="true"></i></span><div><h3>Интерфейс</h3><p>Язык и формат отображения результатов.</p></div></div><div class="field" style="margin-bottom:15px"><label for="settings-language">Язык интерфейса</label><select id="settings-language"><option value="ru">Русский</option><option value="kk">Қазақша — в подготовке</option></select></div><label class="toggle-row"><span><strong>Компактный отчёт</strong><span>Сохранять предпочтение краткого отображения результатов.</span></span><input id="settings-compact" class="switch" type="checkbox"></label></div><div class="settings-card"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="bell" aria-hidden="true"></i></span><div><h3>Уведомления</h3><p>Предпочтения для будущих сообщений пилотной программы.</p></div></div><label class="toggle-row"><span><strong>Новости исследования</strong><span>Сохранять предпочтение для будущей email-рассылки.</span></span><input id="settings-updates" class="switch" type="checkbox"></label><div class="form-submit"><button class="btn btn-primary" type="submit">Сохранить настройки</button></div></div><div id="settings-message" class="message"></div></form>
+                <form id="settings-form" class="settings-stack"><div class="settings-card"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="sliders" aria-hidden="true"></i></span><div><h3>Интерфейс</h3><p>Язык и формат отображения результатов.</p></div></div><div class="field" style="margin-bottom:15px"><label for="settings-language">Язык интерфейса</label><select id="settings-language"><option value="ru">Русский</option><option value="kk">Қазақша — в подготовке</option></select></div><div class="field" style="margin-bottom:15px"><label for="settings-mode">Режим кабинета</label><select id="settings-mode"><option value="patient">Пациент — личная история зрения</option><option value="doctor">Врач — пациенты, проверка находок и заключения</option></select></div><label class="toggle-row"><span><strong>Компактный отчёт</strong><span>Сохранять предпочтение краткого отображения результатов.</span></span><input id="settings-compact" class="switch" type="checkbox"></label></div><div class="settings-card"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="bell" aria-hidden="true"></i></span><div><h3>Уведомления</h3><p>Предпочтения для будущих сообщений пилотной программы.</p></div></div><label class="toggle-row"><span><strong>Новости исследования</strong><span>Сохранять предпочтение для будущей email-рассылки.</span></span><input id="settings-updates" class="switch" type="checkbox"></label><div class="form-submit"><button class="btn btn-primary" type="submit">Сохранить настройки</button></div></div><div id="settings-message" class="message"></div></form>
                 <div class="settings-card" style="margin-top:14px"><div class="card-title-row"><span class="card-title-icon"><i class="ic" data-icon="database" aria-hidden="true"></i></span><div><h3>Хранение данных</h3><p id="storage-copy">Режим хранения определяется при запуске сервера. Для пилота разрешены только тестовые данные.</p></div></div></div>
               </section>
             </div>
@@ -254,7 +325,7 @@
 
   <footer>
     <div class="shell footer-grid">
-      <div><div class="brand footer-brand"><span class="mark"></span>Iris</div><p>Анализ офтальмологических снимков и история исследований пациента.</p><div class="page-cta"><a href="/problem" data-route>О проекте</a><a href="/articles" data-route>Статьи</a><a href="/analysis" data-route>Анализ</a><a href="/cabinet" data-route>Кабинет</a></div></div>
+      <div><div class="brand footer-brand"><span class="mark"></span>Iris</div><p>Единая история офтальмологических исследований с объяснимым исследовательским AI-анализом.</p><div class="page-cta"><a href="/problem" data-route>Проблема</a><a href="/articles" data-route>Статьи</a><a href="/analysis" data-route>Анализ</a><a href="/cabinet" data-route>Кабинет</a></div></div>
       <div class="footer-warning"><strong>Важно</strong><p>Iris — исследовательский прототип, не медицинское изделие. Он не ставит диагноз и не заменяет осмотр офтальмолога. При внезапном снижении зрения, вспышках, множественных новых «мушках», тени или «занавесе» в поле зрения нужна срочная очная помощь.</p></div>
     </div>
   </footer>
@@ -276,6 +347,7 @@
           <div class="field"><label for="register-email">Email</label><input id="register-email" type="email" autocomplete="email" required placeholder="name@example.com"></div>
           <div class="field"><label for="register-password">Пароль</label><input id="register-password" type="password" autocomplete="new-password" minlength="10" required placeholder="Минимум 10 символов"></div>
           <div id="register-access-field" class="field hidden"><label for="register-access-code">Код доступа к пилоту</label><input id="register-access-code" autocomplete="off" placeholder="Получите код у команды Iris"></div>
+          <div class="field"><label>Кто вы</label><div class="kz-role" role="radiogroup" aria-label="Кто вы"><label><input type="radio" name="register-role" value="patient" checked><span>Пациент</span></label><label><input type="radio" name="register-role" value="doctor"><span>Врач</span></label></div></div>
           <button class="btn btn-primary" type="submit">Создать кабинет</button>
         </form>
         <form id="verify-form" class="auth-form vf hidden" novalidate>
@@ -337,7 +409,7 @@
     const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
     const app = { user: null, files: {}, studies: [], status: null, progressTimer: null };
     const eyeLabels = {unknown: 'Сторона не указана', left: 'Левый глаз', right: 'Правый глаз', both: 'Оба глаза'};
-    const modelNames = {glaucoma: 'Глаукома', diabetic_retinopathy: 'Диабетическая ретинопатия', keratoconus: 'Кератоконус', corneal_opacity: 'Помутнение роговицы', amd: 'Возрастная макулярная дегенерация', dme: 'Диабетический макулярный отёк', erm: 'Эпиретинальная мембрана', rvo: 'Окклюзия вен сетчатки', vid: 'Патология витреомакулярного интерфейса', hsk: 'Герпетический кератит', retinal_vascular_abnormality: 'Сосудистые изменения сетчатки', drusen: 'Друзы сетчатки', retinitis: 'Ретинит', myopia: 'Миопические изменения', epiretinal_membrane: 'Эпиретинальная мембрана', laser_photocoagulation: 'Следы лазерной коагуляции', cystoid_macular_edema: 'Кистозный макулярный отёк', uwf_retinal_disease: 'UWF-классификация', fundus_multidisease: 'Единая модель глазного дна'};
+    const modelNames = {glaucoma: 'Глаукома', diabetic_retinopathy: 'Диабетическая ретинопатия', keratoconus: 'Кератоконус', corneal_opacity: 'Помутнение роговицы', amd: 'Возрастная макулярная дегенерация', dme: 'Диабетический макулярный отёк', erm: 'Эпиретинальная мембрана', rvo: 'Окклюзия вен сетчатки', vid: 'Патология витреомакулярного интерфейса', hsk: 'Герпетический кератит', retinal_vascular_abnormality: 'Сосудистые изменения сетчатки', drusen: 'Друзы сетчатки', retinitis: 'Ретинит', myopia: 'Миопические изменения', epiretinal_membrane: 'Эпиретинальная мембрана', laser_photocoagulation: 'Следы лазерной коагуляции', cystoid_macular_edema: 'Кистозный макулярный отёк', uwf_retinal_disease: 'UWF-классификация', fundus_multidisease: 'Единая модель глазного дна', dr_referable: 'ДР, требующая направления'};
     const conditionInfo = {
       glaucoma: {description: 'Модель оценивает признаки, которые могут соответствовать глаукомному повреждению зрительного нерва на фотографии глазного дна.', threat: 'Без наблюдения и лечения подтверждённая глаукома способна необратимо повреждать зрительный нерв и сужать поле зрения.', next: 'Нужны очный осмотр, измерение внутриглазного давления, ОКТ диска зрительного нерва и исследование полей зрения.'},
       keratoconus: {description: 'Кератоконус связан с истончением и изменением формы роговицы, из-за чего фокусировка становится нерегулярной.', threat: 'При прогрессировании могут усиливаться астигматизм, размытость, блики и в тяжёлых случаях рубцевание роговицы.', next: 'Сравните топографию или томографию в динамике и обсудите результат со специалистом по роговице.'},
@@ -362,6 +434,8 @@
       pathological_myopia: {description: 'Модель видит изменения, похожие на патологическую миопию.', threat: 'При высокой миопии выше риск дегенеративных изменений макулы, разрывов и отслойки сетчатки.', next: 'Покажите снимок ретинологу; при новых вспышках, множественных «мушках» или тени обращайтесь срочно.'},
       retinal_detachment: {description: 'Модель видит паттерн, который может соответствовать отслойке сетчатки.', threat: 'Отслойка сетчатки — неотложное состояние и без быстрого лечения может привести к необратимой потере зрения.', next: 'Если есть вспышки, много новых «мушек», тень или «занавес» — обратитесь к офтальмологу или в неотложную помощь прямо сейчас.', urgent: true},
       rvo_uwf: {description: 'Модель видит на UWF-снимке паттерн, похожий на окклюзию вен сетчатки.', threat: 'Нарушение венозного кровотока может вызвать кровоизлияния, отёк макулы и снижение зрения.', next: 'При новом снижении зрения нужна срочная очная оценка офтальмолога.'},
+      dr_referable: {description: 'Модель оценивает, есть ли признаки диабетической ретинопатии умеренной степени или тяжелее — такие снимки по скрининговым правилам направляют к офтальмологу.', threat: 'Без лечения такая ретинопатия может перейти в пролиферативную стадию и привести к потере зрения.', next: 'Направление к офтальмологу (ретинологу) в плановом порядке, осмотр глазного дна с расширением зрачка и контроль диабета.'},
+      rvo_fundus: {description: 'Модель ищет на фотографии глазного дна паттерн, похожий на окклюзию вены сетчатки: кровоизлияния и расширенные вены в зоне одного сосуда.', threat: 'Нарушение венозного кровотока может вызвать отёк макулы, кровоизлияния и снижение зрения.', next: 'При новом снижении зрения нужна срочная очная оценка офтальмолога; результат подтверждают осмотром и ОКТ.'},
       uveitis: {description: 'Модель видит паттерн, который может сопровождать внутриглазное воспаление.', threat: 'Неконтролируемое воспаление может повреждать структуры глаза и снижать зрение.', next: 'При боли, покраснении, светобоязни или снижении зрения обратитесь к офтальмологу срочно.', urgent: true}
     };
     const uwfInfoKey = {none: 'none', amd: 'amd_uwf', dr: 'dr', pathological_myopia: 'pathological_myopia', retinal_detachment: 'retinal_detachment', rvo: 'rvo_uwf', uveitis: 'uveitis'};
@@ -392,7 +466,7 @@
             continue;
           }
           showConnectionIssue();
-          throw new Error('Нет связи с локальным сервером Iris. Откройте http://127.0.0.1:8765 и повторите.');
+          throw new Error('Нет связи с локальным сервером Iris. Запустите Iris.bat и откройте http://127.0.0.1:8780.');
         }
       }
       hideConnectionIssue();
@@ -406,8 +480,8 @@
     }
 
     const pageTitles = {
-      '/': 'Iris',
-      '/problem': 'О проекте — Iris',
+      '/': 'Iris — история зрения в одном месте',
+      '/problem': 'Проблема и база данных — Iris',
       '/analysis': 'Анализ снимка — Iris',
       '/articles': 'Статьи о здоровье глаз — Iris',
       '/cabinet': 'Кабинет пациента — Iris'
@@ -489,7 +563,7 @@
       const submit = $('button[type="submit"]', form);
       submit.disabled = true;
       try {
-        const payload = mode === 'login' ? {email: $('#login-email').value, password: $('#login-password').value} : {display_name: $('#register-name').value, email: $('#register-email').value, password: $('#register-password').value, access_code: $('#register-access-code').value};
+        const payload = mode === 'login' ? {email: $('#login-email').value, password: $('#login-password').value} : {display_name: $('#register-name').value, email: $('#register-email').value, password: $('#register-password').value, access_code: $('#register-access-code').value, role: $('input[name="register-role"]:checked')?.value || 'patient'};
         const data = await api(`/api/${mode}`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
         if (data.status === 'verification_required') { form.reset(); showVerify(data.email, data.resend_after); return; }
         finishSignIn(data.user, mode === 'register' ? 'Личный кабинет создан' : 'Вы вошли в кабинет');
@@ -619,10 +693,10 @@
       const current = $('#study').value;
       $('#az-types').innerHTML = studyTypes.map((type, index) => {
         const off = type.id !== 'auto' && !enabled.includes(type.id);
-        return `<button type="button" class="az-type ${off ? 'is-off' : ''}" role="radio" aria-checked="${type.id === current}" data-type="${type.id}" ${off ? 'aria-disabled="true"' : ''} style="--i:${index}"><span class="az-type-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${type.icon}</svg></span><span class="az-type-copy"><strong>${escapeHtml(type.title)}</strong><small>${off ? 'Временно недоступно — нет эталона проверки снимков' : escapeHtml(type.note)}</small></span><i class="az-type-check" aria-hidden="true">✓</i></button>`;
+        return `<button type="button" class="az-type ${off ? 'is-off' : ''}" role="radio" aria-checked="${type.id === current}" data-type="${type.id}" ${off ? 'aria-disabled="true"' : ''} style="--i:${index}"><span class="az-type-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${type.icon}</svg></span><span class="az-type-copy"><strong>${escapeHtml(type.title)}</strong><small>${off ? 'В разработке' : escapeHtml(type.note)}</small></span><i class="az-type-check" aria-hidden="true">✓</i></button>`;
       }).join('');
       $$('[data-type]', $('#az-types')).forEach(tile => tile.addEventListener('click', () => {
-        if (tile.getAttribute('aria-disabled') === 'true') return showMessage('Этот тип исследования временно отключён: без эталона система не может отличить снимок глаза от постороннего фото.');
+        if (tile.getAttribute('aria-disabled') === 'true') return showMessage('Этот тип исследования пока в разработке. Сейчас Iris анализирует снимки глазного дна.');
         $('#study').value = tile.dataset.type;
         $('#study').dispatchEvent(new Event('change'));
       }));
@@ -741,10 +815,11 @@
       const box = $('#message');
       const suggestion = data.suggested_study_type && enabledTypes().includes(data.suggested_study_type);
       const title = data.status === 'not_eye_image' ? 'Это не снимок глаза' : data.status === 'modality_mismatch' ? 'Тип исследования не совпадает' : 'Анализ недоступен';
-      box.innerHTML = `<div class="az-gate-msg"><span class="az-gate-icon" aria-hidden="true">!</span><div><strong>${title}</strong><p>${escapeHtml(data.message || '')}</p>${suggestion ? `<button type="button" class="btn btn-soft" data-switch-type="${escapeHtml(data.suggested_study_type)}">Выбрать «${escapeHtml(data.suggested_study_name)}»</button>` : ''}</div></div>`;
+      box.innerHTML = `<div class="az-gate-msg"><span class="az-gate-icon" aria-hidden="true">!</span><div><strong>${title}</strong><p>${escapeHtml(data.message || '')}</p>${suggestion ? `<button type="button" class="btn btn-soft" data-switch-type="${escapeHtml(data.suggested_study_type)}">Выбрать «${escapeHtml(data.suggested_study_name)}»</button>` : ''}${data.allow_force ? '<button type="button" class="btn btn-soft" data-force-gate>Всё равно проанализировать</button>' : ''}</div></div>`;
       box.classList.add('visible', 'is-gate');
       requestAnimationFrame(() => box.scrollIntoView({block: 'nearest', behavior: 'smooth'}));
       $('[data-switch-type]', box)?.addEventListener('click', event => { const files = app.files; $('#study').value = event.currentTarget.dataset.switchType; renderUploads(); if ((slots[$('#study').value] || slots.default).length === 1 && files.image) { app.files.image = files.image; const slot = $('#slot-image'); slot.classList.add('has-file'); if (files.image.preview) $('img', slot).src = files.image.preview; $('[data-file-name]', slot).textContent = files.image.filename; $('[data-upload-label]', slot).textContent = 'Заменить'; $('[data-remove]', slot).hidden = false; updatePreview(); updateReadiness(); } });
+      $('[data-force-gate]', box)?.addEventListener('click', () => { app.forceGate = true; clearMessage(); analyze(); });
     }
 
     function beginProgress() {
@@ -758,8 +833,8 @@
       clearInterval(app.progressTimer);
       app.progressTimer = setInterval(() => {
         const elapsed = performance.now() - started;
-        const percent = Math.min(96, Math.round((elapsed / 10000) * 100));
-        const index = elapsed < 3300 ? 0 : elapsed < 6700 ? 1 : 2;
+        const percent = Math.min(96, Math.round((elapsed / 1500) * 100));
+        const index = elapsed < 400 ? 0 : elapsed < 900 ? 1 : 2;
         ring.style.setProperty('--progress', `${percent * 3.6}deg`);
         copy.textContent = `${percent}%`;
         stage.textContent = stages[index];
@@ -769,7 +844,7 @@
     }
 
     async function finishProgress(started, stoppedEarly = false) {
-      const left = stoppedEarly ? 0 : Math.max(0, 10000 - (performance.now() - started));
+      const left = stoppedEarly ? 0 : Math.max(0, 1200 - (performance.now() - started));
       if (left) await new Promise(resolve => setTimeout(resolve, left));
       clearInterval(app.progressTimer);
       if (stoppedEarly) { closeModal('analysis-modal'); return; }
@@ -796,8 +871,9 @@
       let failure = null;
       const images = Object.fromEntries(Object.entries(app.files).map(([id, {preview, ...file}]) => [id, file]));
       try {
-        data = await api('/api/analyze', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({study_type: $('#study').value, patient_label: $('#patient-label').value, eye_side: $('#eye-side').value, study_date: $('#study-date').value, study_location: $('#study-location').value, images, infectious_keratitis_context: $('#infectious-context').checked})});
+        data = await api('/api/analyze', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({study_type: $('#study').value, patient_label: $('#patient-label').value, eye_side: $('#eye-side').value, study_date: $('#study-date').value, study_location: $('#study-location').value, images, infectious_keratitis_context: $('#infectious-context').checked, force_gate: Boolean(app.forceGate)})});
       } catch (error) { failure = error; }
+      app.forceGate = false;
       await finishProgress(started, Boolean(failure) || data?.status !== 'ok');
       button.disabled = false;
       if (failure) return showMessage(failure.message);
@@ -829,7 +905,7 @@
       });
       const sources = {};
       slotsUsed.forEach(slot => {
-        const local = storedStudy ? null : app.files[slot]?.preview;
+        const local = null;
         sources[slot] = local || (studyId ? `/api/studies/${encodeURIComponent(studyId)}/images/${encodeURIComponent(slot)}` : null);
       });
       return sources;
@@ -965,6 +1041,14 @@
       return `<div class="comparison"><h3>Сравнение с ${localDate(comparison.previous_created_at)}</h3><p>${escapeHtml(comparison.warning)}</p><div class="change-grid">${comparison.changes.map(change => `<span class="change">${escapeHtml(modelNames[change.model_id] || change.model_id)}<b>${change.delta_points > 0 ? '+' : ''}${change.delta_points} п.п.</b></span>`).join('')}</div></div>`;
     }
 
+    function summaryBlock(data) {
+      const s = data.summary;
+      if (!s) return '';
+      const icon = {ok: '✓', unclear: '?', attention: '!', urgent: '!'}[s.level] || '!';
+      const tags = s.findings?.length ? `<div class="kz-verdict-tags">${s.findings.map(f => `<span>${escapeHtml(f)}</span>`).join('')}</div>` : '';
+      return `<section class="kz-verdict is-${escapeHtml(s.level)}"><span class="kz-verdict-icon" aria-hidden="true">${icon}</span><div><p class="kz-verdict-kicker">Итог анализа</p><h3>${escapeHtml(s.title)}</h3>${tags}<p>${escapeHtml(s.text)}</p>${s.quality_note ? `<p class="kz-verdict-q">${escapeHtml(s.quality_note)}</p>` : ''}</div></section>`;
+    }
+
     function renderReport(data, storedStudy = null) {
       const study = data.study || storedStudy || {};
       const createdAt = study.created_at || new Date().toISOString();
@@ -972,7 +1056,7 @@
       const sourceModels = new Set(data.analyses.map(item => item.source_model || item.id)).size;
       const modelCount = `${sourceModels} ${sourceModels === 1 ? 'модель' : 'модели'} · ${data.analyses.length} оценок`;
       $('#report-title').textContent = data.study_name || 'Результат исследования';
-      $('#report-body').innerHTML = `<section class="report-summary"><p class="eyebrow">Анализ завершён</p><h2>${escapeHtml(data.study_name)}</h2><p>Ниже — оценки модели, их смысл, возможные последствия и рекомендуемый следующий шаг.</p><div class="report-meta"><span class="report-pill">${escapeHtml(patient)}</span><span class="report-pill">${escapeHtml(eyeLabels[study.eye_side] || eyeLabels.unknown)}</span><span class="report-pill">${data.study_meta?.study_date ? `Снимок от ${shortDate(data.study_meta.study_date)}` : localDate(createdAt)}</span>${data.study_meta?.study_location ? `<span class="report-pill">${escapeHtml(data.study_meta.study_location)}</span>` : ''}<span class="report-pill">${study.image_count || 1} файл(а)</span><span class="report-pill">${modelCount}</span></div></section><div class="report-alert"><b>Это не диагноз.</b> Проценты показывают оценку исследовательской модели для конкретного снимка и не равны вероятности заболевания у человека.</div>${heatmapViewer(data)}${reportOverview(data.analyses)}${data.analyses.map((item, index) => reportCard(item, data.comparison, index)).join('')}${comparisonBlock(data.comparison)}${qualityBlock(data.quality)}<p class="report-disclaimer">Iris не заменяет врача. Решение принимается только после клинического осмотра и необходимых исследований. Для корректной динамики используйте одинаковый прибор, протокол и сторону глаза.</p><div class="form-action"><span class="hint">Запись уже сохранена в базе кабинета.</span><button id="report-cabinet" class="btn btn-primary">Открыть в кабинете</button></div>`;
+      $('#report-body').innerHTML = `<section class="report-summary"><p class="eyebrow">Анализ завершён</p><h2>${escapeHtml(data.study_name)}</h2><p>Ниже — оценки модели, их смысл, возможные последствия и рекомендуемый следующий шаг.</p><div class="report-meta"><span class="report-pill">${escapeHtml(patient)}</span><span class="report-pill">${escapeHtml(eyeLabels[study.eye_side] || eyeLabels.unknown)}</span><span class="report-pill">${data.study_meta?.study_date ? `Снимок от ${shortDate(data.study_meta.study_date)}` : localDate(createdAt)}</span>${data.study_meta?.study_location ? `<span class="report-pill">${escapeHtml(data.study_meta.study_location)}</span>` : ''}<span class="report-pill">${study.image_count || 1} файл(а)</span><span class="report-pill">${modelCount}</span></div></section>${summaryBlock(data)}<div class="report-alert"><b>Это не диагноз.</b> Проценты показывают оценку исследовательской модели для конкретного снимка и не равны вероятности заболевания у человека.</div>${heatmapViewer(data)}${reportOverview(data.analyses)}${data.analyses.map((item, index) => reportCard(item, data.comparison, index)).join('')}${comparisonBlock(data.comparison)}${qualityBlock(data.quality)}<p class="report-disclaimer">Iris не заменяет врача. Решение принимается только после клинического осмотра и необходимых исследований. Для корректной динамики используйте одинаковый прибор, протокол и сторону глаза.</p><div class="form-action"><span class="hint">Запись уже сохранена в базе кабинета.</span><button id="report-cabinet" class="btn btn-primary">Открыть в кабинете</button></div>`;
       bindHeatmapViewer($('#report-body'), data, heatmapSources(data, storedStudy));
       $('#report-cabinet').addEventListener('click', () => {
         closeModal('result-modal');
@@ -1112,7 +1196,7 @@
       const submit = $('button[type="submit"]', event.currentTarget);
       submit.disabled = true;
       try {
-        const data = await api('/api/settings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({language: $('#settings-language').value, research_updates: $('#settings-updates').checked, compact_results: $('#settings-compact').checked})});
+        const data = await api('/api/settings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({language: $('#settings-language').value, research_updates: $('#settings-updates').checked, compact_results: $('#settings-compact').checked, cabinet_mode: $('#settings-mode').value})});
         setUser(data.user);
         toast('Настройки сохранены');
       } catch (error) { showMessage(error.message, '#settings-message'); }
@@ -1195,23 +1279,23 @@
         app.status = data;
         const cloud = data.storage_mode === 'supabase';
         $('#status-dot').classList.add('ready');
-        $('#status-copy').textContent = `Готово · ${data.diagnostic_models} моделей · ${cloud ? 'Supabase' : data.device.toUpperCase()}`;
+        $('#status-copy').textContent = `Готово · модель v7 · ${data.device}`;
         $('#hero-model-count').textContent = data.diagnostic_models;
         $('#fact-model-count').textContent = data.diagnostic_models;
-        $('#fact-model-count').dataset.count = data.diagnostic_models;
-        if ($('#ka-stat-models')) $('#ka-stat-models').textContent = data.diagnostic_models;
-        if (Array.isArray(data.study_types) && $('#ka-stat-types')) $('#ka-stat-types').textContent = data.study_types.length;
+        ['#fact-model-count', '#ka-stat-models'].forEach(id => { const el = $(id); if (el) el.dataset.count = data.diagnostic_models; });
+        if (Array.isArray(data.study_types) && $('#ka-stat-types')) $('#ka-stat-types').dataset.count = data.study_types.length;
         window.KozimCharts?.refreshCounts?.();
-        $('#analysis-model-count').textContent = `● ${data.diagnostic_models} моделей готовы`;
+        $('#analysis-model-count').textContent = `● Модель v7 готова · ${data.diagnostic_models} заболеваний`;
         renderTypeTiles();
         $('#register-access-field').classList.toggle('hidden', !data.pilot_access_required);
         $('#register-access-code').required = Boolean(data.pilot_access_required);
-        $('#security-password-copy').textContent = cloud ? 'Supabase Auth · пароль не хранится на этом компьютере' : 'PBKDF2 + индивидуальная соль';
-        $('#storage-copy').textContent = cloud ? 'Аккаунты, профили, снимки и история сохраняются в облачном Supabase. Нейросети выполняют анализ на этом компьютере.' : 'Аккаунты, снимки и история пока сохраняются только на этом компьютере.';
+        $('#security-password-copy').textContent = cloud ? 'Supabase Auth' : 'scrypt + индивидуальная соль';
+        $('#storage-copy').textContent = cloud ? 'Аккаунты, профили, снимки и история сохраняются в облачном Supabase. Нейросеть выполняет анализ на этом компьютере.' : 'Аккаунты, снимки и история сохраняются только на этом компьютере.';
         $('#privacy-copy').textContent = cloud ? 'Облачный пилот Supabase. Используйте только тестовые данные и снимки.' : 'Локальный прототип. Данные сохраняются только на этом компьютере.';
       }).catch(() => { $('#status-copy').textContent = 'Нет подключения'; }),
       api('/api/me').then(data => setUser(data.user)).catch(() => setUser(null))
     ]);
   </script>
+  <script src="/doctor.js"></script>
 </body>
 </html>

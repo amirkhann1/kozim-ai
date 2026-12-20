@@ -121,5 +121,117 @@
           tbody)));
   }
 
+  /* ---------- patient card ---------- */
+  function sparkline(points, threshold) {
+    const W = 160, H = 36, pad = 4;
+    const x = i => pad + (points.length === 1 ? (W - 2 * pad) / 2 : i * (W - 2 * pad) / (points.length - 1));
+    const y = v => H - pad - (Math.max(0, Math.min(100, v)) / 100) * (H - 2 * pad);
+    const d = points.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.percentage).toFixed(1)}`).join(' ');
+    const above = points.some(p => p.percentage >= threshold * 100);
+    return Iris.svg('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: 'img',
+      'aria-label': points.map(p => `${Iris.dateRu(p.created_at)}: ${p.percentage}%`).join(', ') },
+      Iris.svg('line', { x1: pad, x2: W - pad, y1: y(threshold * 100), y2: y(threshold * 100), class: 'spark-thr' }),
+      Iris.svg('path', { d, class: above ? 'spark-line spark-above' : 'spark-line' }),
+      points.map((p, i) => Iris.svg('circle', { cx: x(i), cy: y(p.percentage), r: 2.5,
+        class: p.percentage >= threshold * 100 ? 'spark-dot spark-above' : 'spark-dot' })));
+  }
+
+  async function trendsBlock(code, studies) {
+    const groups = {};
+    for (const st of studies) (groups[`${st.study_type}|${st.eye_side}`] ||= []).push(st);
+    const usable = Object.values(groups).filter(g => g.length >= 2);
+    if (!usable.length) return h('p', { class: 'muted' }, 'Динамика появится после второго снимка того же глаза.');
+    const byType = {};
+    for (const g of usable) byType[g[0].study_type] ||= (await api(
+      `/api/trends?patient_label=${encodeURIComponent(code)}&study_type=${encodeURIComponent(g[0].study_type)}`)).series;
+    return usable.map(g => {
+      const ids = new Set(g.map(st => st.id));
+      const latest = g.reduce((a, c) => (c.created_at > a.created_at ? c : a));
+      const rows = latest.result.analyses.map(a => {
+        const pts = (byType[g[0].study_type][a.id] || []).filter(p => ids.has(p.study_id));
+        const last = pts[pts.length - 1], prev = pts[pts.length - 2];
+        const delta = last && prev ? Math.round((last.percentage - prev.percentage) * 10) / 10 : null;
+        return h('tr', { class: 'no-hover' },
+          h('th', { scope: 'row' }, a.name),
+          h('td', {}, sparkline(pts, a.threshold)),
+          h('td', { class: 'num' }, last ? `${last.percentage}%` : '—'),
+          h('td', { class: 'num muted' }, delta === null ? '' : `${delta > 0 ? '+' : ''}${delta} п.`));
+      });
+      return h('div', { class: 'trend-group' },
+        h('h3', {}, `${latest.study_name}, ${Iris.EYE[latest.eye_side].toLowerCase()} глаз · ${g.length} ${Iris.plural(g.length, ['снимок', 'снимка', 'снимков'])}`),
+        h('div', { class: 'table-wrap' }, h('table', { class: 'trend-table' },
+          h('thead', {}, h('tr', {}, ['Находка', 'Оценка по снимкам', 'Последняя', 'Изменение'].map(t => h('th', { scope: 'col' }, t)))),
+          h('tbody', {}, rows))));
+    });
+  }
+
+  async function cardScreen({ code }) {
+    const [patients, all] = await Promise.all([Iris.loadPatients(), api('/api/studies').then(r => r.studies)]);
+    const p = patients.find(x => x.code === code);
+    if (!p) return Iris.notFound('Пациент не найден', `Пациента с кодом ${code} нет в вашем списке.`);
+    const studies = all.filter(st => st.patient_label === p.code)
+      .sort((a, b) => ((b.study_meta?.study_date || b.created_at) > (a.study_meta?.study_date || a.created_at) ? 1 : -1));
+
+    const edit = async () => {
+      const saved = await Iris.patientForm(p, patients);
+      if (saved) Iris.go(`/patients/${encodeURIComponent(saved.code)}`, { replace: true });
+    };
+    const remove = async () => {
+      const n = p.n_studies;
+      const ok = await Iris.confirmDialog(
+        `Удалить пациента ${p.code} и ${n} ${Iris.plural(n, ['исследование', 'исследования', 'исследований'])}? Это нельзя отменить.`,
+        { ok: 'Удалить', danger: true });
+      if (!ok) return;
+      try {
+        await api(`/api/patients/${p.id}`, { method: 'DELETE' });
+        Iris.toast(`Пациент ${p.code} удалён`);
+        Iris.go('/patients', { replace: true });
+      } catch (e) { Iris.toast(e.message); }
+    };
+
+    const detail = (label, value) => value ? [h('dt', {}, label), h('dd', {}, value)] : null;
+    const newHref = `/new?patient=${encodeURIComponent(p.code)}`;
+    const studyRows = studies.map(st => {
+      const href = `/studies/${encodeURIComponent(st.id)}`;
+      const level = st.result?.summary?.level;
+      return h('tr', { onclick: e => { if (!e.target.closest('a')) Iris.go(href); } },
+        h('td', { class: 'num' }, link(href, {}, Iris.dateRu(st.study_meta?.study_date || st.created_at))),
+        h('td', {}, Iris.EYE[st.eye_side] || st.eye_side),
+        h('td', {}, st.study_name),
+        h('td', { class: level === 'urgent' ? 'level-urgent' : level === 'attention' ? 'level-attention' : '' }, Iris.LEVEL[level] || '—'),
+        h('td', {}, h('span', { class: `badge badge-${st.status}` }, Iris.STATUS[st.status] || st.status)));
+    });
+
+    return h('section', { class: 'patient-card' },
+      h('p', { class: 'crumbs' }, link('/patients', {}, '← Пациенты')),
+      h('div', { class: 'page-head' },
+        h('div', {}, h('h1', {}, p.full_name || p.code),
+          h('p', {}, [p.code, Iris.ageOf(p.birth_date), Iris.SEX[p.sex]].filter(Boolean).join(' · '))),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', class: 'btn btn-ghost', onclick: edit }, 'Изменить'),
+          h('button', { type: 'button', class: 'btn btn-ghost', onclick: remove, 'aria-label': 'Удалить пациента' }, 'Удалить'),
+          link(newHref, { class: 'btn' }, 'Новый снимок'))),
+      h('div', { class: 'card-grid' },
+        h('div', { class: 'panel' }, h('div', { class: 'panel-head' }, h('h2', {}, 'Данные пациента')),
+          h('dl', { class: 'panel-body patient-details' },
+            detail('Код', p.code), detail('ФИО', p.full_name),
+            detail('Дата рождения', p.birth_date ? `${Iris.dateRu(p.birth_date)} (${Iris.ageOf(p.birth_date)})` : ''),
+            detail('Пол', Iris.SEX[p.sex]), detail('Диабет', p.diabetes ? 'Да' : 'Нет'),
+            detail('Телефон', p.phone), detail('Заметки', p.notes))),
+        h('div', { class: 'panel' },
+          h('div', { class: 'panel-head' }, h('h2', {}, 'Исследования'),
+            h('span', { class: 'muted' }, `${studies.length} ${Iris.plural(studies.length, ['снимок', 'снимка', 'снимков'])}`)),
+          studies.length
+            ? h('div', { class: 'table-wrap' }, h('table', { class: 'studies-table' },
+              h('thead', {}, h('tr', {}, ['Дата снимка', 'Глаз', 'Тип', 'Итог модели', 'Статус'].map(t => h('th', { scope: 'col' }, t)))),
+              h('tbody', {}, studyRows)))
+            : h('p', { class: 'panel-body muted' }, 'Снимков пока нет. ', link(newHref, {}, 'Загрузить первый')))),
+      h('div', { class: 'panel trends' },
+        h('div', { class: 'panel-head' }, h('h2', {}, 'Динамика оценок модели'),
+          h('span', { class: 'muted' }, 'Оценка модели, не диагноз. Сравнивайте снимки одного глаза с одного прибора.')),
+        h('div', { class: 'panel-body' }, await trendsBlock(p.code, studies))));
+  }
+
   Iris.route('/patients', patientsScreen);
+  Iris.route('/patients/:code', cardScreen);
 })();

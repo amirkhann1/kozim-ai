@@ -144,3 +144,22 @@ tr.no-hover:hover { background: none; }
 .dialog-wide { width: min(640px, calc(100% - 32px)); }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px 16px; }
 .field-check { align-content: end; }
+
+/* ---------- patient card ---------- */
+.crumbs { margin-bottom: 10px; }
+.crumbs a { text-decoration: none; }
+.card-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 20px; margin-bottom: 20px; align-items: start; }
+@media (max-width: 980px) { .card-grid { grid-template-columns: minmax(0, 1fr); } }
+.patient-details { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 16px; margin: 0; }
+.patient-details dt { color: var(--muted); }
+.patient-details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.studies-table { min-width: 520px; }
+.trend-group + .trend-group { margin-top: 20px; }
+.trend-group h3 { margin-bottom: 8px; }
+.trend-table th[scope="row"] { background: none; color: var(--ink); font-size: 14px; font-weight: 500; white-space: normal; }
+.trend-table td { padding-top: 6px; padding-bottom: 6px; }
+.spark-thr { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: .5; }
+.spark-line { fill: none; stroke: var(--calm-fill); stroke-width: 2; }
+.spark-line.spark-above { stroke: var(--alert-fill); }
+.spark-dot { fill: var(--calm-fill); }
+.spark-dot.spark-above { fill: var(--alert-fill); }
